@@ -1,7 +1,6 @@
-(* Special house Powermancer — port of priv/sp/house/Powermancer.scala.
-
-   Everything converts into everything else, taxed through the special pool. The special pool pays for basic
-   cards (Infernal Bargain), the player keeps one availability mod per special mana value in [power_data]. *)
+(* Special house Powermancer. Everything converts into everything else, taxed through the special pool.
+   The special pool pays for basic cards (Infernal Bargain), the player keeps one availability mod per
+   special mana value in [power_data]. *)
 
 open Sp
 open Engine
@@ -10,6 +9,7 @@ open Common
 let hunter_ref : card option ref = ref None
 let tower_ref : card option ref = ref None
 let avatars_ref : card list ref = ref []
+let bargain_ref : card option ref = ref None
 let bargain_phase = "Infernal bargain phase"
 let initial_data = { pw_bargain = false; pw_turn = 0; pw_mod = None }
 let get_data (p : player_update) = match p.pstate.ps_data with Power_data d -> d | _ -> initial_data
@@ -18,10 +18,17 @@ let special_mana (p : player_update) = p.houses_update.hu_value.(4).mana
 
 (* ---------------------------------------------------------------- desc mods *)
 
-(* Bargained basic cards keep their real cost, but special mana counts toward their availability *)
+(* Bargained basic cards keep their real cost, but special mana counts toward their availability.
+   The bargain itself is spent for the turn once it is bought, so this same mod hides it while the
+   flag is up: there is nothing left to do casting it a second time. *)
 let bargain_mod special : desc_mod =
  fun house cards ->
-  if house.phd_house.h_index >= special_house_index then cards
+  if house.phd_house.h_index = special_house_index then
+    match !bargain_ref with
+    | Some b ->
+        Array.map (fun cd -> if cd.cd_card.id = b.id then { cd with cd_enabled = false } else cd) cards
+    | None -> cards
+  else if house.phd_house.h_index > special_house_index then cards
   else Array.map (fun cd -> { cd with cd_extra_mana = special }) cards
 
 (* One discount, however many Towers: spells cost 2 less, other cards 1 less *)
@@ -42,6 +49,16 @@ let refresh_bargain p =
         Player.add_desc_mod p md;
         set_data p { d with pw_mod = Some (mana, md) }
 
+(* The bargain lasts for the turn it is bought: drop the flag and the availability mod when that turn
+   ends, so the split payment does not leak into the following turns. *)
+let clear_bargain : card_effect =
+ fun env ->
+  let p = player_of_env env in
+  let d = get_data p in
+  if d.pw_bargain then (
+    Option.iter (fun (_, md) -> Player.remove_desc_mod p md) d.pw_mod;
+    set_data p { d with pw_bargain = false; pw_mod = None })
+
 (* ------------------------------------------------------------------- spells *)
 
 let infernal_bargain : card_effect =
@@ -49,6 +66,7 @@ let infernal_bargain : card_effect =
   let p = player_of_env env in
   set_data p { (get_data p) with pw_bargain = true };
   refresh_bargain p;
+  Player.add_effect p (On_end_turn, one_time_player_effect clear_bargain);
   Player.add_transition p (Wait_player (env.env_player, Some bargain_phase))
 
 let bargain =
@@ -216,8 +234,10 @@ let power_listener () =
         let p = get () in
         match c with
         | Some cmd
-          when cmd.cmd_player = p.pid && is_card (Some bargain) cmd.cmd_card && (get_data p).pw_turn < 2 ->
-            (* the bargain itself is locked for the first two turns, engine-side too *)
+          when cmd.cmd_player = p.pid && is_card (Some bargain) cmd.cmd_card
+               && ((get_data p).pw_turn < 2 || (get_data p).pw_bargain) ->
+            (* the bargain is locked for the first two turns, and spent for the turn once bought:
+               enforce both engine-side, not just through the disabled desc *)
             (true, None)
         | Some cmd
           when cmd.cmd_player = p.pid && (not (is_card (Some bargain) cmd.cmd_card)) && can_split_play p cmd
@@ -287,7 +307,8 @@ let avatars = [ avatar "fire" 0; avatar "water" 1; avatar "air" 2; avatar "earth
 let () =
   hunter_ref := Some hunter;
   tower_ref := Some tower;
-  avatars_ref := avatars
+  avatars_ref := avatars;
+  bargain_ref := Some bargain
 
 let cards =
   [

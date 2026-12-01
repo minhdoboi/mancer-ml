@@ -11,7 +11,8 @@ open Gui_campaign
 
 type thinking = { domain : unit Domain.t; result : (command option, exn) result option Atomic.t }
 type mode = Browse | Target of command list
-(* One play in the log: who, what, and the flavour lines it produced. *)
+(* One play in the log: who, what, and the flavour lines it produced
+   (including the creatures it killed). *)
 type history_entry = { player : player_id; card : card option; notes : note list }
 
 type hover =
@@ -121,6 +122,9 @@ type game_ui = {
   mutable over_at : float option;
   (* Some won: end parchment is up on the board, like Scala CampaignEndDialog. *)
   mutable campaign_end : bool option;
+  (* The end sheet showing the full play history instead of the portrait. *)
+  mutable campaign_log : bool;
+  campaign_log_scroll : float ref;
 }
 
 (* Filled once the board layout helpers exist, so submit can queue slides. *)
@@ -143,7 +147,7 @@ let make_game ?(campaign = None) (setup : Table.setup) portraits table_of =
     (match e with
     | Ev_submitted { player; command; _ } ->
         let entry = { player; card = Option.map (fun c -> c.cmd_card) command; notes = [] } in
-        last_log := first_n 100 (entry :: !last_log);
+        last_log := first_n 400 (entry :: !last_log);
         (* Follow the new play unless you stepped back to read an older one. *)
         if !last_log_pos > 0 then last_log_pos := min (List.length !last_log - 1) (!last_log_pos + 1);
         Option.iter (fun c -> Hashtbl.replace discovered (player, c.cmd_card.key) ()) command
@@ -210,6 +214,8 @@ let make_game ?(campaign = None) (setup : Table.setup) portraits table_of =
       ended_at = None;
       over_at = None;
       campaign_end = None;
+      campaign_log = false;
+      campaign_log_scroll = ref 0.;
     }
   in
   ui_holder := Some ui;
@@ -725,6 +731,15 @@ let queue_slides ui e =
       with
       | None -> ()
       | Some st ->
+          (* Store the death in the play log so the end-of-fight history can
+             list it, next to the other flavour lines of the play. *)
+          (match !(ui.last_log) with
+          | e :: rest ->
+              let note =
+                { note_key = "history.died"; note_args = [ Assets.card_name st.card.c_card ] }
+              in
+              ui.last_log := { e with notes = e.notes @ [ note ] } :: rest
+          | [] -> ());
           let now = R.get_time () in
           let d_start = Float.max now ui.anim_at in
           if ui.anim_at < d_start +. death_duration then ui.anim_at <- d_start +. death_duration;
@@ -2045,6 +2060,40 @@ let log_body ui =
 
 let log_older ui = if !(ui.last_log_pos) + 1 < log_count ui then incr ui.last_log_pos
 let log_newer ui = if !(ui.last_log_pos) > 0 then decr ui.last_log_pos
+
+(* The whole log, oldest first, for the end-of-campaign history sheet.  Each
+   play is a numbered line, "<who> <verb> <card>", at indent 0; the flavour
+   lines its effects carried (deaths included) follow at indent 1.  [won]
+   appends the doomed player as the closing line. *)
+let history_lines ?won ui =
+  let subject pid =
+    match Table.seat ui.table pid with
+    | Table.Human -> Assets.text "history.you"
+    | Table.Bot _ -> Assets.text "history.opponent"
+  in
+  let entries =
+    List.rev !(ui.last_log)
+    |> List.mapi (fun i (e : history_entry) ->
+           let head =
+             match e.card with
+             | Some c ->
+                 let key = if c.is_spell then "history.spell_play" else "history.summon_play" in
+                 Assets.format (Assets.text key) [ subject e.player; Assets.card_name c ]
+             | None -> Assets.format (Assets.text "history.skip") [ subject e.player ]
+           in
+           let notes =
+             entry_notes e
+             |> List.map (fun n ->
+                    (1, Assets.format (Assets.text n.note_key) (List.map Assets.text n.note_args)))
+           in
+           (0, Printf.sprintf "%d. %s" (i + 1) head) :: notes)
+    |> List.concat
+  in
+  match won with
+  | None -> entries
+  | Some won ->
+      let key = if won then "history.died_opponent" else "history.died_you" in
+      entries @ [ (0, Printf.sprintf "%d. %s" (List.length !(ui.last_log) + 1) (Assets.text key)) ]
 
 (* The panel at the bottom-left, tall enough for the note its entry carries. *)
 let last_played_panel_rect ui =

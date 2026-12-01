@@ -119,43 +119,50 @@ celle qui **rappelle** l'obscurité, comme on rappelle une dette.
 
 ---
 
-## 3. `lose` — le bannissement
+## 3. `lose` — la lumière éteinte
 
-> Bị trục xuất, như bóng tối đã báo trước. Tìm ánh sáng rồi quay lại.
+> Ánh sáng của ngươi đã tàn. Bóng tối đã lột mặt nạ của ngươi. Tìm lại hào quang của mình rồi quay lại.
 
-*Banni, comme les ténèbres l'avaient annoncé. Cherche la lumière et reviens.*
+*Votre lumière s'est évanouie. Les ténèbres vous ont démasqué. Retrouvez votre
+éclat et revenez.*
 
-### `Bị trục xuất` — banni, expulsé
+### `Ánh sáng của ngươi đã tàn` — ta lumière s'est éteinte
 
-- `bị` : particule passive, avec l'idée de **subir** (voir
-  `campaign.trappers.md`). `trục xuất` : expulser, bannir, **sino-vietnamien
-  `逐出`** : `trục` 逐 (« chasser ») + `xuất` 出 (« sortir »).
-- Voir `dấu ấn của sự trục xuất` chez `antimancer`
-  (`campaign.antimancer.md`) : c'est **le même châtiment** que porte Corvin.
-  Le joueur est à son tour marqué et chassé — la campagne boucle son lexique
-  du bannissement.
+- `Ánh sáng` : la lumière, reprise du `message` (§ 1). `của ngươi` : « de
+  toi », le possessif qui attache la lumière au joueur — c'était **sa** lumière,
+  pas celle de Veyra. `đã` : marqueur du passé accompli. `tàn` : s'éteindre, se
+  consumer (**purement vietnamien** ; le mot se dit d'une lampe, d'un feu, d'une
+  fleur qui se fane).
+- Le verbe `tàn` est celui de la fin d'un combustible, pas d'un simple départ :
+  la lumière n'a pas été prise, elle s'est consumée jusqu'à extinction. C'est le
+  constat d'une **faillite** avant toute sentence.
 
-### `như bóng tối đã báo trước` — comme les ténèbres l'avaient annoncé
+### `Bóng tối đã lột mặt nạ của ngươi` — les ténèbres t'ont démasqué
 
-- `báo` : annoncer, rapporter, **sino-vietnamien `報`**. `trước` : avant
-  (**purement vietnamien**). `báo trước` = prédire, prévenir.
-- Les ténèbres sont **prophétiques** : la défaite n'est pas un accident, elle
-  était inscrite. Veyra n'éprouve aucune surprise — elle rappelle que le
-  registre était à jour.
+- `Bóng tối` : les ténèbres (§ 2 ; voir `campaign.lightstave.md`,
+  `campaign.darkpriest.md`). `lột` : ôter en arrachant, écorcher (**purement
+  vietnamien**). `mặt nạ` : le masque (composé ; `mặt` = visage, natif, et `nạ`
+  ne s'emploie plus seul). `của ngươi` : le possessif (§ plus haut).
+- Les ténèbres, que Veyra convoque, deviennent ici une **puissance qui juge** :
+  elles ne tuent pas, elles *déshabillent*. Le masque, c'est l'éclat emprunté ;
+  une fois arraché, il ne reste qu'un débiteur à découvert.
 
-### `Tìm ánh sáng` — cherche la lumière
+### `Tìm lại hào quang` — retrouver son éclat
 
 - `tìm` : chercher (**purement vietnamien** ; voir `tìm lại` chez `zen`,
-  `campaign.zen.md`). `ánh sáng` reprend le mot du `message`.
-- La pénitence est ironique : pour revenir, le joueur doit se rendre chez la
-  maison de la **lumière** (`lightstave`, `campaign.lightstave.md`). On rachète
-  une dette de lumière en allant en chercher.
+  `campaign.zen.md`). `lại` : de nouveau. `hào quang` : l'éclat, l'aura,
+  **sino-vietnamien `豪光`** : `hào` 豪 (« puissant, généreux ») + `quang` 光
+  (« lumière »). `của mình` : « à soi », le réflexif.
+- Le mot choisit un **éclat noble**, presque un nimbe, là où le `message`
+  parlait d'un simple `ánh sáng`. La lumière que Veyra réclamait devient une
+  gloire à reconquérir : la dette se rembourse en rayonnement.
 
-### `quay lại` — reviens
+### `rồi quay lại` — puis reviens
 
-- `quay` : faire demi-tour (**purement vietnamien**). `lại` : de nouveau.
-  Voir `Quay lại` chez `chronomaster` (`campaign.chronomaster.md`) et chez
-  `vampires` (`campaign.vampires.md`).
-- `Tìm ánh sáng rồi quay lại` = « trouve la lumière, puis reviens ». La
-  revanche est conditionnée à une **quête** : Veyra ne prête pas deux fois à un
-  mauvais débiteur.
+- `rồi` : ensuite, puis (**purement vietnamien**). `quay` : faire demi-tour
+  (**purement vietnamien**). `lại` : de nouveau. Voir `Quay lại` chez
+  `chronomaster` (`campaign.chronomaster.md`) et chez `vampires`
+  (`campaign.vampires.md`).
+- `Tìm lại hào quang rồi quay lại` = « retrouve ton éclat, puis reviens ». La
+  revanche est conditionnée à une **transformation** intérieure : Veyra ne
+  reprend pas un mauvais débiteur, elle attend qu'il se soit refait.

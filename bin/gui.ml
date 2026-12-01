@@ -490,6 +490,8 @@ let () =
            | Some gs, _ when gs.tab = 0 && inside (class_wheel settings_class_layout) ->
                class_scroll_by settings_class_layout gs wheel
            | None, Some dlg -> house_scroll_by dlg wheel
+           | None, None when Option.is_some ui.campaign_end && ui.campaign_log ->
+               ui.campaign_log_scroll := Float.max 0. (!(ui.campaign_log_scroll) -. (wheel *. 48.))
            | _ ->
                ui.scroll_y <- Float.min max_scroll (Float.max 0. (ui.scroll_y +. (wheel *. 48.)));
                Fx.set_scroll ui.scroll_y);
@@ -640,6 +642,12 @@ let () =
                        epilogue waits until the player dismisses it. *)
                     let final = won && node.id = Campaign.night_last in
                     draw_campaign_end ~node ~won ~final
+                      ~history_open:ui.campaign_log
+                      ~history_scroll:ui.campaign_log_scroll
+                      ~history_lines:(history_lines ~won ui)
+                      ~toggle_history:(fun () ->
+                        ui.campaign_log <- not ui.campaign_log;
+                        if ui.campaign_log then ui.campaign_log_scroll := 1e9)
                       ~replay:(fun () ->
                         settle ui;
                         campaign_fight node)
@@ -651,7 +659,9 @@ let () =
                         else screen := Campaign (new_campaign ~from_game:true ()))))
         | To_move _ ->
             ui.ended_at <- None;
-            ui.campaign_end <- None);
+            ui.campaign_end <- None;
+            ui.campaign_log <- false;
+            ui.campaign_log_scroll := 0.);
         run_dialog "called" (Option.is_some ui.called_dlg) (fun () ->
             match ui.called_dlg with Some dlg -> draw_called_dlg ui dlg | None -> ());
         run_dialog "house" (Option.is_some ui.house_dlg) (fun () ->

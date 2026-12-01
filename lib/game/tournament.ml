@@ -82,11 +82,17 @@ let default_args =
   }
 
 let value_simple args key =
+  (* A value stops at the next flag: "--x", but also a short flag like "-v".
+     A negative number ("-1") is a value, not a flag. *)
+  let is_flag x =
+    String.length x > 0 && x.[0] = '-'
+    && not (String.length x > 1 && x.[1] >= '0' && x.[1] <= '9')
+  in
   let rec go = function
     | a :: rest when a = key -> (
         let rec take acc = function
           | [] -> List.rev acc
-          | x :: _ when String.starts_with ~prefix:"--" x -> List.rev acc
+          | x :: _ when is_flag x -> List.rev acc
           | x :: xs -> take (x :: acc) xs
         in
         match take [] rest with [] -> None | vs -> Some (String.concat " " vs))

@@ -373,6 +373,29 @@ let split_payment () =
   check_int "fire pool spent" 0 (mana u 0 0);
   check_int "special pays the rest" (10 - (cost - 2)) (mana u 0 4)
 
+(* The bargain is a one-turn boon: its flag and availability mod must not leak
+   into the following turns. *)
+let bargain_expires_with_the_turn () =
+  let u = new_game ~mana:all_mana ~special:Powermancer.house () in
+  (* skip the opening lock and buy the bargain for real *)
+  step u (fun () -> Player.set_data (player u 0) (Power_data { (power_data u 0) with pw_turn = 2 }));
+  step u (fun () ->
+      Player.submit (player u 0)
+        (Some
+           {
+             cmd_player = 0;
+             cmd_card = card_by_key "powermancer.bargain";
+             cmd_input = None;
+             cmd_cost = 1;
+             cmd_flag = None;
+           }));
+  check_bool "bought" true (power_data u 0).pw_bargain;
+  check_bool "availability mod installed" true ((player u 0).pstate.ps_desc.desc_mods <> []);
+  step u (fun () -> Player.apply_effects (player u 0) On_end_turn);
+  check_bool "flag cleared for the next turn" false (power_data u 0).pw_bargain;
+  check_bool "mod reference dropped" true (Option.is_none (power_data u 0).pw_mod);
+  check_int "no bargain mod left" 0 (List.length (player u 0).pstate.ps_desc.desc_mods)
+
 let burial_sacrifices () =
   let u = new_game ~mana:all_mana ~special:Powermancer.house () in
   place u 0 "anger.dragon" 0;
@@ -470,6 +493,71 @@ let rainbow_summons_four () =
   check_int "four" 4 (List.length avatars);
   check_int "fire growth +1" 2 (player u 0).houses_update.hu_value.(0).growth
 
+(* Infernal Bargain grants a second play the same turn, and the split payment
+   spends the type pool first and the rest from special.  The example:
+   4 anger + 3 special buys the Bargain (1) and then a 6-cost card. *)
+let bargain_grants_extra_play () =
+  init_all_houses ();
+  let d = Game.make_player_desc ~special:Powermancer.house Anger.house in
+  let s = Session.create ~mana0:[ 4; 4; 4; 4; 3 ] ~mana1:[ 4; 4; 4; 4; 4 ] { gd_players = [| d; d |] } in
+  let u = Session.updater s in
+  (* Reach the bargain's window (third turn) and pin the pools to the example. *)
+  step u (fun () ->
+      let p = player u 0 in
+      Player.apply_effects p On_end_turn;
+      Player.apply_effects p On_end_turn;
+      p.pstate.ps_houses.(0) <- { (p.pstate.ps_houses.(0)) with mana = 4 };
+      p.pstate.ps_houses.(4) <- { (p.pstate.ps_houses.(4)) with mana = 3 });
+  let to_move () = match Session.status s with Session.To_move p -> p | Session.Over _ -> -1 in
+  let special () = (player u 0).houses_update.hu_value.(4).mana in
+  check_int "third turn" 0 (to_move ());
+  let bargain = card_by_key "powermancer.bargain" in
+  Session.submit s
+    (Some { cmd_player = 0; cmd_card = bargain; cmd_input = None; cmd_cost = 1; cmd_flag = None });
+  check_int "the bargain costs one special" 2 (special ());
+  check_int "the turn stays mine for the extra play" 0 (to_move ());
+  let wave = card_by_key "anger.wave" in
+  check_bool "the split card is offered" true
+    (List.exists (fun c -> c.cmd_card.key = wave.key) (Session.legal_commands s));
+  (* The GUI reads Table.choices, which goes through the published state. *)
+  check_bool "state choices offer it too" true
+    (Game.legal_commands 0 (Session.desc s) (Session.state s)
+    |> List.exists (fun c -> c.cmd_card.key = wave.key));
+  Session.submit s
+    (Some { cmd_player = 0; cmd_card = wave; cmd_input = None; cmd_cost = wave.cost; cmd_flag = None });
+  check_int "the type pool is spent" 0 (player u 0).houses_update.hu_value.(0).mana;
+  check_int "special covers the gap" 0 (special ());
+  check_int "the extra play then ends the turn" 1 (to_move ());
+  (* the turn loop drops the bargain, so the split payment does not linger *)
+  check_bool "bargain cleared at end of turn" false (power_data u 0).pw_bargain
+
+(* The bargain is spent for the turn: once bought it drops out of the offers,
+   so a bot cannot re-buy it and burn special for nothing. *)
+let bargain_is_spent_for_the_turn () =
+  let u = new_game ~mana:all_mana ~special:Powermancer.house () in
+  step u (fun () -> Player.set_data (player u 0) (Power_data { (power_data u 0) with pw_turn = 2 }));
+  let bargain = card_by_key "powermancer.bargain" in
+  let offered () =
+    Game.legal_commands 0 u.desc u.state |> List.exists (fun c -> c.cmd_card.key = bargain.key)
+  in
+  check_bool "offered before" true (offered ());
+  play u 0 "powermancer.bargain" ~input:None ~cost:1;
+  check_bool "bought" true (power_data u 0).pw_bargain;
+  check_bool "no longer offered" false (offered ());
+  let special = mana u 0 4 in
+  step u (fun () ->
+      Player.submit (player u 0)
+        (Some
+           {
+             cmd_player = 0;
+             cmd_card = bargain;
+             cmd_input = None;
+             cmd_cost = 1;
+             cmd_flag = None;
+           }));
+  check_bool "still a single bargain" true (power_data u 0).pw_bargain;
+  check_int "no second special spent" special (mana u 0 4)
+
 let () =
   let open Alcotest in
   run "houses_b"
@@ -518,7 +606,10 @@ let () =
       ( "powermancer",
         [
           test_case "bargain lock" `Quick bargain_is_locked_early;
+          test_case "bargain extra play" `Quick bargain_grants_extra_play;
+          test_case "bargain spent" `Quick bargain_is_spent_for_the_turn;
           test_case "split payment" `Quick split_payment;
+          test_case "bargain one turn" `Quick bargain_expires_with_the_turn;
           test_case "burial" `Quick burial_sacrifices;
           test_case "tower cost" `Quick tower_discounts;
           test_case "tower ping" `Quick tower_pings;

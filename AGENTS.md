@@ -1,5 +1,11 @@
 # Agent notes
 
+The old Spectro/Scala original (`freespectrogdx`) is **not** a reference. It is
+quite old and several of its behaviours are wrong (its Infernal Bargain split
+payment is permanent, for one). Do not read it to decide what a card or house
+should do, and do not port its bugs: this repo and its tests are the source of
+truth.
+
 After any code change, run `dune build` and fix compile errors before finishing.
 
 To see whether a packaged build starts on this machine, run

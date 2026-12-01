@@ -104,13 +104,13 @@ l'insulte n'existe pas, parce que le mouvement suffit à tout expliquer.
 
 ---
 
-## 3. `lose` — l'élan prévu
+## 3. `lose` — la dynamique prévue
 
-> Đà như đã đoán. Chống đỡ rồi quay lại lần nữa.
+> Đà như đã đoán. Đi theo chuyển động... có lẽ nó sẽ đưa ngươi trở lại tay ta.
 
-*L'élan, comme prévu. Arc-boute-toi, puis reviens encore.*
+*La dynamique est conforme à la prévision. Suis le mouvement... il te mènera peut-être de nouveau à moi.*
 
-### `Đà` — l'élan, la lancée
+### `Đà` — l'élan, la dynamique
 
 - **Purement vietnamien.** `đà` = l'élan pris par un corps en mouvement, la
   vitesse acquise ; d'où « momentum », « dynamique ».
@@ -127,27 +127,40 @@ l'insulte n'existe pas, parce que le mouvement suffit à tout expliquer.
   dans l'élan. Le composé savant `dự đoán` (`dự` `預`) dirait la même chose d'un
   ton plus froid ; `đoán` reste le mot du calcul rapide.
 
-### `Chống đỡ` — résister, s'arc-bouter
+### `Đi theo` — suivre
 
-- `chống` : s'opposer, étayer (**purement vietnamien**). `đỡ` : soutenir,
-  amortir (**purement vietnamien**).
-- `Chống đỡ` = encaisser de pied ferme, exactement le contraire de céder à
-  `đà`. L'image est celle du bras levé sous la charge, pas de l'attaque.
+- `đi` : marcher, aller (**purement vietnamien** ; voir `Đi tiếp đi` au § 2).
+  `theo` : suivre, aller derrière (**purement vietnamien**).
+- L'impératif n'ordonne plus de tenir (`Chống đỡ` a disparu) : il remet le
+  joueur dans le courant. Rhea ne demande pas de résister à `đà`, elle demande
+  de s'y laisser porter.
 
-### `rồi` — ensuite, puis
+### `chuyển động` — le mouvement
 
-- **Purement vietnamien.** Marque la succession : d'abord encaisser, *puis*
-  revenir.
+- **Sino-vietnamien `轉動`** : `chuyển` 轉 (« tourner, transférer ») + `động` 動
+  (« mouvoir ») ; expliqué au § 1.
+- La reprise lie les deux répliques : le mouvement du § 1 n'était pas une image,
+  c'était le mécanisme qui ramène le joueur.
 
-### `quay lại` — revenir
+### `có lẽ` — peut-être
 
-- `quay` : faire demi-tour (**purement vietnamien**). `lại` : de nouveau.
-- Voir `quay lại` chez `shadowcaster` (`campaign.shadowcaster.md`), `vampires`
-  (`campaign.vampires.md`) et `chronomaster` (`campaign.chronomaster.md`).
+- `có` : avoir (**purement vietnamien**). `lẽ` : la raison, le droit
+  (**purement vietnamien**). `có lẽ` = « il y a lieu de », d'où « peut-être ».
+- La seule modalisation de Rhea : même sa prédiction laisse une fente. Le
+  « peut-être » n'est pas un doute, c'est une invitation.
 
-### `lần nữa` — encore une fois
+### `đưa ... trở lại` — ramener, mener de nouveau
 
-- `lần` : fois (**purement vietnamien**). `nữa` : encore, en plus.
-- Voir `lần nữa` chez `vampires` (`campaign.vampires.md`), `wind`
-  (`campaign.wind.md`) et `highpriest` (`campaign.highpriest.md`). La revanche
-  est offerte sans fierté : ce n'est qu'un nouveau lancer de la même expérience.
+- `đưa` : porter, conduire, tendre la main (**purement vietnamien**). `trở` :
+  revenir. `lại` : de nouveau (voir `quay lại` chez `shadowcaster`,
+  `campaign.shadowcaster.md`).
+- `đưa ngươi trở lại` = « te ramener ». Le verbe est celui du geste, pas de la
+  contrainte : `đưa` se dit d'une main qui présente.
+
+### `tay ta` — ma main, moi
+
+- `tay` : main (**purement vietnamien**, cf. `tay nghề`, `campaign.epilogue.md`).
+  `ta` : « je », première personne dominante.
+- Écho de `thẳng vào tay ta` (§ 1) : le point d'arrivée n'a pas changé. La
+  défaite n'est qu'un tour de plus de la même trajectoire ; Rhea n'a rien à
+  ajouter.

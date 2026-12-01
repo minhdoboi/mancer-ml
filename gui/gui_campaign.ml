@@ -29,7 +29,6 @@ type campaign_dlg =
       button : string;
       ack : unit -> unit;
     }
-  | Camp_end of { node : Campaign.node; won : bool }
 
 type campaign_ui = {
   mutable dlg : campaign_dlg;
@@ -111,19 +110,40 @@ let end_line ~node_id ~bot_id ~won =
    loudspeaker icon.  Drawn only when the clip exists for the current
    language; [top] puts it on the sheet's top-right, the default, and [false]
    in the bottom-left corner instead. *)
-let voice_button ?(top = true) ~key ~box () =
+let voice_button ?(top = true) ?x ~key ~box () =
   match Gui_voice.path key with
   | None -> ()
   | Some _ ->
       (* Start the line by itself the first frame the dialog is up. *)
       Gui_voice.autoplay key;
       let w = 34. in
-      let x = if top then box.x +. box.w -. 34. -. w else box.x +. 36. in
+      let x =
+        match x with
+        | Some x -> x
+        | None -> if top then box.x +. box.w -. 34. -. w else box.x +. 36.
+      in
       let y = if top then box.y +. 18. else box.y +. box.h -. 46. in
       picon_button ~size:15. (rect x y w 24.) (fun ~cx ~cy ~s -> volume_icon ~cx ~cy ~s ()) (fun () ->
           Gui_voice.play_key key)
 
-let parchment_card ?voice_key ?image ~title ~portrait ~subtitle ~message buttons =
+(* A small rolled parchment, drawn by hand: the icon atlas has no scroll. *)
+let scroll_icon ?(color = ink) ~cx ~cy ~s () =
+  let edge = alpha_color color in
+  let paper_c = alpha_color (rgba 246 226 172 255) in
+  let w = s *. 0.74 and h = s *. 1.04 in
+  let page = rect (cx -. (w /. 2.)) (cy -. (h /. 2.)) w h in
+  fill ~round:0.06 page paper_c;
+  outline ~round:0.06 ~thick:(Float.max 1.2 (s *. 0.08) *. !scale) page edge;
+  let thick = Float.max 1.1 (s *. 0.06) *. !scale in
+  for i = 0 to 2 do
+    let ly = cy -. (h *. 0.2) +. (float i *. h *. 0.2) in
+    R.draw_line_ex
+      (pos (cx -. (w *. 0.28)) ly)
+      (pos (cx +. (w *. 0.28)) ly)
+      thick (alpha_color ink_soft)
+  done
+
+let parchment_card ?voice_key ?history_btn ?image ~title ~portrait ~subtitle ~message buttons =
   click_full (fun () -> ());
   let msg_w = 400. in
   let face = 112. in
@@ -155,7 +175,18 @@ let parchment_card ?voice_key ?image ~title ~portrait ~subtitle ~message buttons
   let box = rect ((vw -. box_w) /. 2.) ((vh -. box_h) /. 2.) box_w box_h in
   paper box;
   on_click box (fun () -> ());
-  Option.iter (fun key -> voice_button ~key ~box ()) voice_key;
+  (* The history toggle sits on the far right; the voice button slides left
+     when it is there so the two never overlap. *)
+  let hb = 34. in
+  let hist_x = box.x +. box.w -. 34. -. hb in
+  (match history_btn with
+  | Some f ->
+      picon_button ~size:15. (rect hist_x (box.y +. 18.) hb 24.)
+        (fun ~cx ~cy ~s -> scroll_icon ~cx ~cy ~s ())
+        f
+  | None -> ());
+  let voice_x = if Option.is_some history_btn then hist_x -. 8. -. 34. else hist_x in
+  Option.iter (fun key -> voice_button ~x:voice_x ~key ~box ()) voice_key;
   text ~font:paper_font ~size:22. ~color:ink (box.x +. 40.) (box.y +. 22.) title;
   (match pic with
   | Some (_, t) ->
@@ -178,9 +209,74 @@ let parchment_card ?voice_key ?image ~title ~portrait ~subtitle ~message buttons
     lines;
   paper_btn_row ~size:16. ~cx:(box.x +. (box.w /. 2.)) ~y:(box.y +. box.h -. edge -. btn_h) buttons
 
+(* The end sheet's history view: the same parchment, but the portrait and
+   the message give way to the whole play log, scrollable. *)
+let history_drag : (float * float) option ref = ref None
+
+(* How far a history note sits under the play it belongs to. *)
+let history_indent = 26.
+
+let parchment_history_card ~title ~lines ~scroll ~buttons ~toggle_history =
+  if not (R.is_mouse_button_down R.MouseButton.Left) then history_drag := None;
+  click_full (fun () -> ());
+  let box_w = 560. in
+  let box_h = Float.min (vh -. 16.) 620. in
+  let box = rect ((vw -. box_w) /. 2.) ((vh -. box_h) /. 2.) box_w box_h in
+  paper box;
+  on_click box (fun () -> ());
+  text ~font:paper_font ~size:22. ~color:ink (box.x +. 40.) (box.y +. 22.) title;
+  let hb = 34. in
+  picon_button ~selected:true ~size:15.
+    (rect (box.x +. box.w -. 34. -. hb) (box.y +. 18.) hb 24.)
+    (fun ~cx ~cy ~s -> scroll_icon ~cx ~cy ~s ())
+    toggle_history;
+  let edge = 36. and line_h = 24. in
+  let view =
+    rect (box.x +. 30.) (box.y +. 76.) (box.w -. 78.) (box.h -. 76. -. btn_h -. edge -. 8.)
+  in
+  let text_lines =
+    List.concat_map
+      (fun (indent, l) ->
+        let avail = view.w -. (float indent *. history_indent) in
+        wrap ~font:paper_font 17. avail l |> List.map (fun w -> (indent, w)))
+      lines
+  in
+  let content_h = float (List.length text_lines) *. line_h in
+  let max_scroll = Float.max 0. (content_h -. view.h) in
+  scroll := Float.min max_scroll (Float.max 0. !scroll);
+  if text_lines = [] then
+    text_c ~font:paper_font ~size:18. ~color:ink_soft view (view.y +. 8.) (Assets.text "history.empty")
+  else (
+    begin_clip view;
+    List.iteri
+      (fun i (indent, l) ->
+        let y = view.y -. !scroll +. (float i *. line_h) in
+        if y +. line_h > view.y && y < view.y +. view.h then
+          text ~font:paper_font ~size:17. ~color:ink (view.x +. (float indent *. history_indent)) y l)
+      text_lines;
+    end_clip ());
+  if max_scroll > 0. then (
+    let bar = rect (view.x +. view.w +. 6.) view.y 12. view.h in
+    fill bar (rgba 140 107 41 90);
+    let th = Float.max 24. (view.h *. view.h /. content_h) in
+    let span = Float.max 1. (view.h -. th) in
+    let thumb = rect bar.x (view.y +. (!scroll /. max_scroll *. span)) bar.w th in
+    fill ~round:0.4 thumb (rgba 140 107 41 220);
+    let _, my = mouse () in
+    match !history_drag with
+    | Some (grab, scroll0) ->
+        if R.is_mouse_button_released R.MouseButton.Left then history_drag := None
+        else scroll := Float.min max_scroll (Float.max 0. (scroll0 +. ((my -. grab) *. max_scroll /. span)))
+    | None ->
+        if R.is_mouse_button_down R.MouseButton.Left && inside thumb then (
+          hovering := true;
+          history_drag := Some (my, !scroll)));
+  paper_btn_row ~size:16. ~cx:(box.x +. (box.w /. 2.)) ~y:(box.y +. box.h -. edge -. btn_h) buttons
+
 (* [final] is the last duel of the campaign: the button leads on to the
    epilogue instead of back to the map. *)
-let draw_campaign_end ~final ~node ~won ~replay ~next =
+let draw_campaign_end ~final ~node ~won ~replay ~next
+    ~history_open ~history_scroll ~history_lines ~toggle_history =
   match node.Campaign.fight with
   | None -> ()
   | Some f ->
@@ -189,12 +285,18 @@ let draw_campaign_end ~final ~node ~won ~replay ~next =
         (if won then [] else [ (Assets.text "campaign.end.replay", replay) ])
         @ [ (Assets.text (if final then "campaign.continue" else "campaign.end.map"), next) ]
       in
-      parchment_card
-        ~voice_key:key
-        ~title:(Assets.text (if won then "campaign.end.win.title" else "campaign.end.lose.title"))
-        ~portrait:(Some f.portrait_id) ~subtitle:(mage_line node)
-        ~message:(end_line ~node_id:node.id ~bot_id:f.bot_id ~won)
-        buttons
+      if history_open then
+        parchment_history_card
+          ~title:(Assets.text "history.title")
+          ~lines:history_lines ~scroll:history_scroll ~buttons ~toggle_history
+      else
+        parchment_card
+          ~voice_key:key
+          ~history_btn:toggle_history
+          ~title:(Assets.text (if won then "campaign.end.win.title" else "campaign.end.lose.title"))
+          ~portrait:(Some f.portrait_id) ~subtitle:(mage_line node)
+          ~message:(end_line ~node_id:node.id ~bot_id:f.bot_id ~won)
+          buttons
 
 let dlg_open = function Camp_none -> false | _ -> true
 
@@ -588,13 +690,7 @@ let draw_campaign (camp : campaign_ui) =
                 fun () ->
                   camp.dlg <- Camp_none;
                   s.ack () );
-            ]
-      | Camp_end { node; won } ->
-          draw_campaign_end ~final:false ~node ~won
-            ~replay:(fun () ->
-              camp.dlg <- Camp_none;
-              camp.pending_fight <- Some node)
-            ~next:(fun () -> camp.dlg <- Camp_none));
+            ]);
   run_dialog "settings" camp.show_settings (fun () ->
       draw_game_settings camp.gs ~show_seed:false ~on_budget:ignore ~close:(fun () ->
           camp.show_settings <- false;

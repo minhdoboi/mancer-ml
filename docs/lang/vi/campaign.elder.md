@@ -5,8 +5,8 @@ duel de `warp` — Ysolde — et ouvrant sur le duel de `kinetician` ; le nœud 
 une **rencontre**, non un duel : `Campaign.npcs`, portrait `elder`, nom
 `Kwame`). Kwame n'a pas de maison : il n'y a donc qu'un seul champ à étudier,
 `campaign.elder.message`, et un seul paragraphe. C'est l'avertissement d'un
-ancien à un voyageur : la nuit, des mages se taillent des domaines, et la route
-qui les traverse n'est plus sûre.
+ancien à un voyageur : la nuit, des mages se taillent des domaines — et
+creusent leur propre tombeau. La route qui les traverse n'est plus sûre.
 
 **Ton.** Kwame se contente d'avertir, il ne se bat pas. Il ne prend la parole
 qu'une fois et ne se donne aucun pronom : les mages sont `họ`, le joueur est
@@ -20,11 +20,13 @@ peuplé de dangers.
 
 ## 1. `campaign.elder.message` — les royaumes privés des mages
 
-> Ban đêm, có pháp sư lạm dụng quyền năng, không kiềm chế mà cứ tăng lên mãi. Ai cũng cố xây dựng vương quốc của riêng mình, hoặc nhà thờ của riêng mình. Trên con đường này, bạn sẽ đi qua lãnh địa của họ. Hãy cẩn thận.
+> Ban đêm, có pháp sư lạm dụng quyền năng, không kiềm chế mà cứ tăng lên mãi. Ban đầu, họ làm thế để chống lại bóng của chính mình. Nhưng bóng đã lớn. Giờ ai cũng cố xây dựng vương quốc của riêng mình, hoặc nhà thờ của riêng mình, nhưng thứ mỗi người đang xây lại chính là mồ chôn mình. Trên con đường này, bạn sẽ đi qua lãnh địa của họ. Hãy cẩn thận.
 
-*La nuit, il y a des mages qui abusent de leur pouvoir, sans se retenir, et ne
-cessent de l'accroître. Chacun s'efforce de bâtir son propre royaume, ou sa
-propre église. Sur cette route, tu traverseras leur territoire. Sois prudent.*
+*La nuit, certains mages abusent de leur pouvoir et le développent sans aucune
+retenue. Au début ils le faisaient pour combattre leur propre ombre. Mais
+l'ombre a grandi. Maintenant chacun tente de bâtir son propre royaume, ou sa
+propre église, mais c'est son tombeau qu'il bâtit. Vous traverserez leur
+territoire sur cette route. Soyez prudent.*
 
 ### `Ban đêm` — la nuit, de nuit
 
@@ -75,6 +77,58 @@ propre église. Sur cette route, tu traverseras leur territoire. Sois prudent.*
 - `cứ … mãi` insiste sur la répétition sans borne : le pouvoir ne stagne pas,
   il grossit toujours. La puissance est une pente, pas un état.
 
+### `Ban đầu` — au début
+
+- `ban` : moment d'une journée (voir `Ban đêm` plus haut). `đầu` : tête, début
+  (**purement vietnamien**).
+- La précision du temps — *d'abord*, avant — prépare le retournement : ce qui
+  était une lutte légitime est devenu autre chose.
+
+### `họ làm thế` — ils le faisaient
+
+- `họ` : eux, ils (**purement vietnamien**). `làm` : faire (native). `thế` :
+  ainsi, de cette façon (native) ; `thế` reprend toute la phrase précédente.
+- `làm thế` = « faire ainsi ». Le pronom `thế` évite de répéter `lạm dụng
+  quyền năng` : l'accusation reste suspendue au-dessus du geste.
+
+### `chống lại` — combattre, résister à
+
+- `chống` : s'opposer (**purement vietnamien**). `lại` : particule de
+  direction contraire. Voir `chống lại các pháp sư khác` chez `rabbit`
+  (`campaign.rabbit.md`) et `chống lại ngươi` chez `quantumancer`
+  (`campaign.quantumancer.md`).
+- `chống lại` = opposer une résistance à une force. Ici la force est
+  intérieure : les mages se battaient contre eux-mêmes, ce qui rend leur chute
+  plus grave.
+
+### `bóng` — l'ombre
+
+- **Purement vietnamien.** `bóng` = l'ombre portée, le reflet sombre ; le mot
+  désigne aussi un fantôme (`bóng ma`). Voir `bóng của riêng mình` chez
+  `shadowmage` (`campaign.shadowmage.md`) : la même image, mais retournée — chez
+  Kwame l'ombre qu'on devait combattre a fini par grandir.
+
+### `của chính mình` — leur propre
+
+- `của` : de, appartenant à (**purement vietnamien**). `chính` : précisément,
+  même (**purement vietnamien**). `mình` : soi-même.
+- À distinguer de `của riêng mình` (§ plus bas) : `chính` insiste sur
+  l'identité — *leur propre* ombre, *eux-mêmes* ; `riêng` insistera sur la
+  possession — *un* royaume *à eux*.
+
+### `Nhưng bóng đã lớn` — mais l'ombre a grandi
+
+- `nhưng` : mais (native). `đã` : marqueur du passé accompli. `lớn` : grandir,
+  devenir grand (**purement vietnamien**).
+- Trois mots suffisent au basculement : la phrase la plus courte du message est
+  la charnière. L'ombre a pris la place de ceux qui la combattaient.
+
+### `Giờ` — maintenant
+
+- **Purement vietnamien** (familier ; `bây giờ`). Marque le présent du constat.
+- Il oppose le `Ban đầu` d'avant à la situation actuelle : la dérive a une
+  date.
+
 ### `Ai cũng` — tout le monde, chacun
 
 - `ai` : qui, quiconque (**purement vietnamien**). `cũng` : aussi, également
@@ -121,6 +175,20 @@ propre église. Sur cette route, tu traverseras leur territoire. Sois prudent.*
 - `nhà thờ` = littéralement « la maison où l'on adore ». Le contraste avec
   `vương quốc` (sino-vietnamien) est net : deux ambitions, la politique et la
   foi, mais toutes deux bâties comme des domaines privés.
+
+### `nhưng thứ mỗi người đang xây lại chính là mồ chôn mình` — mais ce que chacun bâtit, c'est son propre tombeau
+
+- `nhưng` : mais (native). `thứ` : chose, classificateur des objets abstraits
+  (**purement vietnamien** ; cf. `Mọi thứ`, `campaign.kinetician.md`). `mỗi` :
+  chaque (**purement vietnamien**). `người` : personne, être humain (native).
+  `đang` : marqueur du présent progressif. `xây` : bâtir, repris de `xây dựng`
+  (§ plus haut). `chính` : précisément (§ plus haut). `mồ` : tombeau, fosse
+  (**purement vietnamien**). `chôn` : enterrer (**purement vietnamien**).
+- Le message se referme sur l'ironie de Kwame : le `vương quốc` et le `nhà thờ`
+  sont des tombeaux qui ne se savent pas encore tels. Singulier — `mỗi người`,
+  puis `mình` — chacun est seul dans son propre tombeau : `mồ chôn mình` = « la
+  tombe où l'on s'enterre soi-même », et le pronom `mình` boucle l'égoïsme
+  dénoncé plus haut.
 
 ### `Trên con đường này` — sur cette route
 
