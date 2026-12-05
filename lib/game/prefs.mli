@@ -26,6 +26,7 @@ val key_campaign_wake_far : string
 val key_campaign_class : string
 val key_campaign_difficulty : string
 val key_debug_mode : string
+val key_show_duration : string
 val key_ambient_sound : string
 val key_voice_level : string
 val key_ambient_level : string
@@ -83,6 +84,11 @@ val ai_opponent : t -> string
 val set_ai_opponent : t -> string -> unit
 val debug_mode : t -> bool
 val set_debug_mode : t -> bool -> unit
+
+val show_duration : t -> bool
+(** [game.duration]: draw the elapsed game clock in the board's top-right corner; on by default. *)
+
+val set_show_duration : t -> bool -> unit
 
 val ambient_sound : t -> bool
 (** Lobby ambient sound; on by default. *)

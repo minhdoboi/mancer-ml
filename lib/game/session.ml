@@ -33,8 +33,15 @@ let drain u pid =
       let popped = ref None in
       Game.step u (fun _ -> popped := Player.pop_transition (Updater.player u pid));
       match !popped with
-      | Some (Wait_player (next, _)) -> next
+      | Some (Wait_player (next, name)) ->
+          (* Scala GameSession.submit: consuming the transition publishes its
+             phase name on the player who plays next. *)
+          (Updater.player u next).pstate.ps_phase <- name;
+          next
       | None ->
+          (* No transition left: the player's turn really ends, so the phase
+             plate comes down (Scala controller.setPhase(playerId, None)). *)
+          (Updater.player u pid).pstate.ps_phase <- None;
           let p = Updater.player u pid in
           let op = Player.other p in
           if running () then (

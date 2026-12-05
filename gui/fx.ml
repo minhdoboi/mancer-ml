@@ -50,6 +50,7 @@ module Hover = Fx_particles.Hover
 let victory = Fx_scenes.victory
 let for_spell = Fx_stage.for_spell
 let sound_delay = Fx_stage.sound_delay
+let defers_sound = Fx_stage.defers_sound
 let for_ability = Fx_stage.for_ability
 let mana_arcs = Fx_stage.mana_arcs
 let demo_names = Fx_stage.demo_names

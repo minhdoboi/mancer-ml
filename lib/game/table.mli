@@ -32,6 +32,12 @@ val random_starter : ?rng:Random.State.t -> unit -> player_id
 val player_portraits : string list
 (** The faces a human seat can wear (Scala [Portraits.players]). *)
 
+type gender = Man | Woman
+(** A face's voice: the man's or the woman's recording of a spoken spell. *)
+
+val gender_of_portrait : string -> gender
+(** The gender of a face id; an unknown id is a man. *)
+
 type opponent = { opp_bot : string; opp_kind : string; opp_portrait : string; opp_level : int }
 (** An AI face and the bot behind it, like Scala's [AiFace] over [AiLevel]. [opp_kind] is the display family
     for [ai.<kind>] names ([gambler] faces still play [lecturer]). *)

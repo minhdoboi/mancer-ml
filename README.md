@@ -334,3 +334,4 @@ A simple dev setup can be pi harness for code with Deepseek or GLM, with a green
 like greenpt via a router like edenai for example.
 I use opencode to work with images with Flux (bfl or via fal for example).
 * Vietnamese voices are generated with ZeroTTS from ZeroWeight ai.
+* Some sounds are generated with Elevenlabs ai.

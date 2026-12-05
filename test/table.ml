@@ -72,8 +72,14 @@ let duel_roster () =
         true
         (List.mem o.Table.opp_portrait (Table.faces_for_bot o.Table.opp_kind));
       check_bool ("bot of " ^ o.Table.opp_portrait) true
-        (Table.bot_of_portrait o.Table.opp_portrait = Some o.Table.opp_bot))
+        (Table.bot_of_portrait o.Table.opp_portrait = Some o.Table.opp_bot);
+      (* a face's gender picks the man's or woman's spoken-spell recording: the
+         AI's [-f] variants are the women *)
+      let expected = if Filename.check_suffix o.Table.opp_portrait "-f" then Table.Woman else Table.Man in
+      check_bool ("gender of " ^ o.Table.opp_portrait) true
+        (Table.gender_of_portrait o.Table.opp_portrait = expected))
     opps;
+  check_bool "unknown face is a man" true (Table.gender_of_portrait "nope" = Table.Man);
   check_bool "lecturer not gambler" true (not (List.mem "gambler" (Table.faces_for_bot "lecturer")));
   check_bool "unknown face" true (Table.bot_of_portrait "ember" = None);
   check_bool "unknown bot" true (Table.faces_for_bot "nope" = Table.faces_for_bot "greedy");

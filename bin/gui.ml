@@ -314,6 +314,10 @@ let () =
       exit (if bad then 1 else 0)
   | _ -> ());
   let screen = ref (Lobby (new_lobby ())) in
+  (* The whole session's clock: from launch, across the lobby and every board,
+     so it reads the same wherever the player is. *)
+  let session_start = R.get_time () in
+  show_clock := (try Prefs.show_duration (Prefs.load ()) with _ -> true);
   let fight ?(persist = true) lobby =
     if persist then persist_duel lobby;
     drop_dialog ();
@@ -389,6 +393,24 @@ let () =
         lay := make_layout ui.table;
         Fx.spawn_demo (fx_layout ui) name;
         demo_done := true
+    | _ -> ());
+    (* TEMP-DEBUG: MARK_DEMO="spear,hat" draws those marks on the first player-0 creature.
+       Only the shown copy is touched, so the simulation is untouched. *)
+    (match Sys.getenv_opt "MARK_DEMO", !screen with
+    | Some spec, Game ui ->
+        let marks =
+          if spec = "none" then []
+          else
+            String.split_on_char ',' spec
+            |> List.map (fun k -> { Sp.bm_key = k; bm_used = false; bm_target = 0 })
+        in
+        let st = ui.shown in
+        let ps = st.players.(0) in
+        let n = Array.length ps.ps_slots in
+        let slots = Array.init n (fun i -> Option.map (fun ss -> { ss with marks }) ps.ps_slots.(i)) in
+        let players = Array.copy st.players in
+        players.(0) <- { ps with ps_slots = slots };
+        ui.shown <- { players }
     | _ -> ());
     (* A language picked in the settings dialog: reload the i18n bundle and the
        font atlas (a script's glyphs are cut into it), then redraw. Done here,
@@ -673,6 +695,7 @@ let () =
                   ~on_budget:(fun ms -> ui.budget_ms <- ms)
                   ~close:(fun () -> ui.settings <- None)
             | None -> ()));
+    draw_game_clock ~elapsed:(R.get_time () -. session_start);
     draw_chrome ();
     R.end_drawing ();
     (* Closes the frame for the dialog voice-over: a frame that showed no line

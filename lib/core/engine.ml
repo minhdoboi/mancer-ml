@@ -336,8 +336,9 @@ module Slots = struct
     let summoned = Option.is_none slot.value in
     if summoned then Slot.overwrite_add slot st;
     emit su.player.updater (Ev_summon { num; player = su.player.pid; creature });
+    let ev = { s_num = num; s_card = creature; s_player = su.player } in
+    su.on_summon_hook ev;
     if summoned then (
-      let ev = { s_num = num; s_card = creature; s_player = su.player } in
       react_summon (other_player su.player).slots_update ev;
       react_summon su ev);
     st.slot_id
@@ -704,6 +705,7 @@ let copy_player_state (p : player_state) =
     ps_effects = p.ps_effects;
     ps_data = p.ps_data;
     ps_transitions = p.ps_transitions;
+    ps_phase = p.ps_phase;
     ps_maluses = p.ps_maluses;
   }
 
@@ -753,6 +755,7 @@ module Updater = struct
               (fun dead ->
                 emit u (Ev_die { num = dead.d_num; player = id });
                 dead.d_slot.reaction.on_my_death dead);
+            on_summon_hook = ignore;
             after_change = ignore;
           };
         houses_update = { hu_player = p; hu_value = pstate.ps_houses; after_update = ignore };

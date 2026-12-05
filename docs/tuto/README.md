@@ -1,8 +1,10 @@
 # Tutorials
 
-Ten documents about how `mancer-ml` is put together, how its AI
+Twelve documents about how `mancer-ml` is put together, how its AI
 opponents think, how the spell effects are drawn, how the lobby ocean and
-the blacksmith sounds are synthesised, and the maths of one curved spell path.
+the blacksmith sounds are synthesised, how a recorded scream and a recorded
+sob are mixed into the Inferno fire and the Rain of Tears, and the maths of one
+curved spell path.
 Read them in order the first time; after that they are reference.
 
 | # | File | What you get out of it |
@@ -17,6 +19,8 @@ Read them in order the first time; after that they are reference.
 | 8 | [08-ocean-sound.md](08-ocean-sound.md) · [fr](08-ocean-sound.fr.md) | The lobby ocean: value noise, swell and wind envelopes, the cutoff-following low-pass, and raylib's streaming buffers. |
 | 9 | [09-blacksmith-sounds.md](09-blacksmith-sounds.md) · [fr](09-blacksmith-sounds.fr.md) | The two Blacksmith spell clips synthesised by `scripts/gen_blacksmith_sounds.py`: band-filtered noise layers, soft clipping, and the fx constants the timing is copied from. |
 | 10 | [10-falcon-path.md](10-falcon-path.md) · [fr](10-falcon-path.fr.md) | The maths of the Falconer's bird: a local frame, a 270° circle, a tangent Bézier, and the distance→time reparameterisation that slows it through the turn. |
+| 11 | [11-inferno-scream.fr.md](11-inferno-scream.fr.md) | The Inferno clip: decoding two mp3s to mono, an RMS onset trim, the rise/hold/duck envelope that lets the blast and a recorded scream be heard together before the fire takes over, and the soft clip. |
+| 12 | [12-tears-sob.fr.md](12-tears-sob.fr.md) | The Rain of Tears clip: the same two-source mix for a recorded sob, a crossfade loop that stretches the short rain bed under the animation, the swell that keeps the rain from opening at full, and why the voice is placed once instead of looped. |
 
 ## Conventions
 

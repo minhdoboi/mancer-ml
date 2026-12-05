@@ -1,7 +1,10 @@
 (* Special house Blacksmith — a defensive class built around persistent
-   "wielder" spells.  Every Blacksmith spell must be cast on one of the
-   caster's creatures of cost 8 or less; that creature is the wielder, and a
-   small mark icon is shown on its card. *)
+   "wielder" spells.  Casting a wielder spell does not enchant a creature
+   already in play: it queues the spell on the caster and opens a wielder
+   phase in the same turn ([Wait_player], the way Elementalist's Sylph does).
+   The creature the caster summons in that phase (cost 8 or less) becomes the
+   wielder, and the queued spell runs on it.  A small mark icon is then shown
+   on that creature; a spell still queued when the turn ends is lost. *)
 
 open Sp
 open Engine
@@ -53,16 +56,46 @@ let count_mark key (p : player_update) =
     (fun n s -> match s.value with Some st when has_mark key st -> n + 1 | _ -> n)
     0 p.slots_update.slot_updates
 
-(* The caster's creatures that may carry a Blacksmith spell.  Using
-   [Select_owner] makes [Game.available_commands] offer only legal wielders. *)
-let wielders pid (state : game_state) =
-  List.init nb_slots Fun.id
-  |> List.filter (fun n ->
-      match state.players.(pid).ps_slots.(n) with
-      | Some st -> st.card.c_card.cost <= max_wielder_cost
-      | None -> false)
+(* The caster's queued wielder spells, oldest first. *)
+let pending_of (p : player_update) =
+  match p.pstate.ps_data with Blacksmith_data keys -> keys | _ -> []
 
-let wielder_input = Select_owner wielders
+let set_pending (p : player_update) keys = Player.set_data p (Blacksmith_data keys)
+
+(* The extra phase a wielder spell opens: the caster plays again at once, in
+   the same turn, to summon the creature the spell will ride.  It is named the
+   way the Wind class names its extra turns ("Ball lightning phase"). *)
+let wielder_phase = "select wielder phase"
+
+(* A wielder spell only lives for its own turn: the phase it opens must be
+   used to summon the creature, otherwise the queued spell is gone. *)
+let clear_pending : card_effect =
+ fun env ->
+  let p = player_of_env env in
+  if pending_of p <> [] then set_pending p []
+
+(* Queue one wielder spell on the caster and open the wielder phase.  The
+   effect runs on the creature the caster summons in that phase. *)
+let queue key : card_effect =
+ fun env ->
+  let p = player_of_env env in
+  set_pending p (pending_of p @ [ key ]);
+  Player.add_transition p (Wait_player (env.env_player, Some wielder_phase))
+
+(* The spell's input is only a gate: it is offered just when the caster has an
+   open slot for the creature the spell will bring.  With a full board the
+   caster is offered no command, so Excalibur and the rest are unplayable.
+   The effect itself runs on the creature the caster later summons. *)
+let first_empty_slot pid (state : game_state) =
+  let p = state.players.(pid) in
+  let rec go n =
+    if n >= nb_slots then []
+    else if List.mem n p.ps_slot_list && Option.is_none p.ps_slots.(n) then [ n ]
+    else go (n + 1)
+  in
+  go 0
+
+let cast_slot = Select_owner first_empty_slot
 
 (* --------------------------------------------------------- card helpers *)
 
@@ -99,7 +132,11 @@ let mithril_spear : card_effect =
   | None -> ()
   | Some st ->
       put_mark slot mark_spear;
-      if st.card.c_card.key = "joy.faery" then
+      (* A multi-attacker would turn +2 attack into a sweep of the whole enemy
+         board, so it gets a single 2-damage tick on the opposing creature
+         instead.  Any creature whose run hits several targets counts, from
+         Drunken Cat to the Flying Castle or the Hydra. *)
+      if is_multi_run st.card.c_body.b_run_attack then
         add_on_turn slot (fun env ->
             let me = own_slot_of_env env in
             match (Slot.opposite me).value with
@@ -108,7 +145,13 @@ let mithril_spear : card_effect =
       else add_attack slot (Attack_func (fun a -> a + 2))
 
 (* The bow's one stun.  Wrapping the wielder's own run attack keeps multi-hit
-   wielders (Hydra, Forest Sprite) multi-hit. *)
+   wielders (Hydra, Dark Clouds) multi-hit.
+
+   The shot is announced here, not at the summon: the arrow is loosed exactly
+   when the run stuns a creature, and it flies at that creature, so a bow with
+   nothing to hit draws nothing at all.  The ability event the GUI reads names
+   the stunned slot in its [target], and the mark has not been used yet, so the
+   shot is drawn once and only on the creature it lands on. *)
 let bow_run_attack (orig : run_attack) : run_attack =
   let stun d (player : player_update) first_hit =
     let op = other_player player in
@@ -118,7 +161,16 @@ let bow_run_attack (orig : run_attack) : run_attack =
         match first_hit with
         | Some n ->
             let hit = op.slots_update.slot_updates.(n) in
-            if Option.is_some hit.value then Slot.stun hit;
+            if Option.is_some hit.value then (
+              Slot.stun hit;
+              emit player.updater
+                (Ev_ability
+                   {
+                     kind = "blacksmith.mithrilbow";
+                     player = player.pid;
+                     num = d.context.ctx_selected;
+                     target = Some (op.pid, n);
+                   }));
             use_mark attacker mark_bow
         | None -> ())
     | _ -> ()
@@ -337,16 +389,90 @@ let bargulian_gauntlet : card_effect =
       Slots.foreach op.slots_update (fun s ->
           Slot.inflict s (mk_damage ~is_ability:true ~mortal:true amount ctx))
 
+(* --------------------------------------------------------- wielder table *)
+
+(* The effect a queued spell runs when its wielder is finally summoned. *)
+let spell_effects =
+  [
+    ("blacksmith.mithrilspear", mithril_spear);
+    ("blacksmith.mithrilbow", mithril_bow);
+    ("blacksmith.mithrilshield", mithril_shield);
+    ("blacksmith.wizardshat", wizard_hat);
+    ("blacksmith.flyingchariot", flying_chariot);
+    ("blacksmith.cloakanddagger", cloak_and_dagger);
+    ("blacksmith.excalibur", excalibur);
+    ("blacksmith.barguliangauntlet", bargulian_gauntlet);
+  ]
+
+(* Filled once [cards] exists, so the effect runs with its own card as the
+   damage context (spell looks and event records read it). *)
+let spell_cards : (string * card) list ref = ref []
+
 (* -------------------------------------------------------------- listener *)
 
 (* Cloak/Dagger are global auras, so they live in the protect/guard hooks and
    are recomputed from the live marks each hit.  This way a dead token stops
    working without having to unwrap a stack of closures. *)
 let blacksmith_listener () =
+  (* A wielder spell may summon tokens of its own (the Pegasus, the Astral
+     pair): while its effect runs, a nested add must not swallow the next
+     queued spell. *)
+  let attaching = ref false in
+  (* The spell that just landed on a wielder.  The add hook runs while the card
+     is still sliding in and [Ev_summon] only fires after it, so the effect is
+     not applied there: it waits for the summon hook, which the engine fires
+     once the summon has been announced.  The board then sees [Ev_summon], the
+     effect's [Ev_ability] visual, and only then the damage and deaths -- a
+     creature the blade or gauntlet kills does not vanish before the blow. *)
+  let attached : (string * int) option ref = ref None in
+  let attach p slot =
+    if not !attaching then
+      match pending_of p with
+      | key :: rest -> (
+          match slot.value with
+          | Some st when st.card.c_card.cost <= max_wielder_cost -> (
+              match List.assoc_opt key spell_effects with
+              | Some _ ->
+                  set_pending p rest;
+                  attached := Some (key, slot.num);
+                  attaching := true
+              | None -> ())
+          | _ -> ())
+      | [] -> ()
+  in
+  (* Apply the queued spell to the wielder the phase just summoned. *)
+  let resolve_attached p =
+    match !attached with
+    | None -> ()
+    | Some (key, num) -> (
+        attached := None;
+        match List.assoc_opt key spell_effects with
+        | None -> ()
+        | Some effect ->
+            (* [Ev_summon] is already out: the look rides the wielder's own
+               slot, and it comes before the effect can kill anything.  The bow
+               is the exception: it casts no overlay on the summon, its arrow
+               is loosed later, on the creature its run stuns (see
+               [bow_run_attack]). *)
+            if key <> "blacksmith.mithrilbow" then
+              emit p.updater (Ev_ability { kind = key; player = p.pid; num; target = None });
+            attaching := true;
+            Fun.protect
+              ~finally:(fun () -> attaching := false)
+              (fun () ->
+                let env = mk_env p.pid p.updater in
+                env.env_selected <- num;
+                env.env_card <- List.assoc_opt key !spell_cards;
+                effect env))
+  in
   {
     default_listener with
     hl_init =
       (fun p ->
+        (* A wielder is decorated right after its summon event: the engine
+           fires this hook once the board has been told the creature landed,
+           so the look and the blow follow the summon slide. *)
+        p.slots_update.on_summon_hook <- (fun _ -> resolve_attached p);
         let old_guard = p.guard_hook in
         p.guard_hook <-
           (fun d ->
@@ -401,7 +527,13 @@ let blacksmith_listener () =
                 let d = if daggers = 0 then d else { d with amount = d.amount + daggers } in
                 match slot.value with
                 | Some st when has_mark mark_hat st && is_effect d -> { d with amount = 0 }
-                | _ -> d))
+                | _ -> d);
+            (* A creature summoned onto this slot may be a queued wielder. *)
+            let old_add = slot.add_hook in
+            slot.add_hook <-
+              (fun st ->
+                old_add st;
+                if not !attaching then attach p slot))
           p.slots_update.slot_updates);
   }
 
@@ -432,31 +564,35 @@ let () =
 let cards =
   [
     spell ~key:"blacksmith.mithrilspear" ~description:"blacksmith.mithrilspear.description"
-      ~input_spec:wielder_input ~effects:(effects [ (Direct, mithril_spear) ])
+      ~input_spec:cast_slot ~effects:(effects [ (Direct, queue "blacksmith.mithrilspear") ])
       ();
     spell ~key:"blacksmith.mithrilbow" ~description:"blacksmith.mithrilbow.description"
-      ~input_spec:wielder_input ~effects:(effects [ (Direct, mithril_bow) ])
+      ~input_spec:cast_slot ~effects:(effects [ (Direct, queue "blacksmith.mithrilbow") ])
       ();
     spell ~key:"blacksmith.mithrilshield" ~description:"blacksmith.mithrilshield.description"
-      ~input_spec:wielder_input ~effects:(effects [ (Direct, mithril_shield) ])
+      ~input_spec:cast_slot ~effects:(effects [ (Direct, queue "blacksmith.mithrilshield") ])
       ();
     spell ~key:"blacksmith.wizardshat" ~description:"blacksmith.wizardshat.description"
-      ~input_spec:wielder_input ~effects:(effects [ (Direct, wizard_hat) ])
+      ~input_spec:cast_slot ~effects:(effects [ (Direct, queue "blacksmith.wizardshat") ])
       ();
     spell ~key:"blacksmith.flyingchariot" ~description:"blacksmith.flyingchariot.description"
-      ~input_spec:wielder_input ~effects:(effects [ (Direct, flying_chariot) ])
+      ~input_spec:cast_slot ~effects:(effects [ (Direct, queue "blacksmith.flyingchariot") ])
       ();
     spell ~key:"blacksmith.cloakanddagger" ~description:"blacksmith.cloakanddagger.description"
-      ~input_spec:wielder_input ~effects:(effects [ (Direct, cloak_and_dagger) ])
+      ~input_spec:cast_slot ~effects:(effects [ (Direct, queue "blacksmith.cloakanddagger") ])
       ();
     spell ~key:"blacksmith.excalibur" ~description:"blacksmith.excalibur.description"
-      ~input_spec:wielder_input ~effects:(effects [ (Direct, excalibur) ])
+      ~input_spec:cast_slot ~effects:(effects [ (Direct, queue "blacksmith.excalibur") ])
       ();
     spell ~key:"blacksmith.barguliangauntlet" ~description:"blacksmith.barguliangauntlet.description"
-      ~input_spec:wielder_input ~effects:(effects [ (Direct, bargulian_gauntlet) ])
+      ~input_spec:cast_slot ~effects:(effects [ (Direct, queue "blacksmith.barguliangauntlet") ])
       ();
   ]
 
+let () = spell_cards := List.map (fun (c : card) -> (c.key, c)) cards
+
 let house =
-  special_house ~key:"blacksmith" ~id:house_id ~listener:blacksmith_listener
+  special_house ~key:"blacksmith" ~id:house_id
+    ~effects:[ (On_end_turn, clear_pending) ]
+    ~listener:blacksmith_listener
     ~additional_cards:[ pegasus; astral_cloak; astral_dagger ] cards

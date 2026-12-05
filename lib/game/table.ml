@@ -61,6 +61,63 @@ let player_portraits =
     "ma-ji";
   ]
 
+(* A face's gender, so a cast sound can pick the man's or the woman's take
+   (Fear of Fear screams with the destroyed target's owner, Scorching Voice
+   and Rain of Tears with the caster's). Only the women are listed; every
+   other face is a man. The AI's [-f] faces and the campaign characters
+   (scripts/campaign_voices.json) are certain; the player faces were guessed
+   by name, so correct one here if a voice comes out wrong. *)
+type gender = Man | Woman
+
+let woman_portraits =
+  [
+    (* player faces *)
+    "tram-anh";
+    "river-aunt";
+    "grove";
+    "grove-crone";
+    "cressida-spellman";
+    "lamp-scribe";
+    "lotus";
+    "ma-ji";
+    "mist-seer";
+    "reeve-an";
+    (* AI faces *)
+    "summoner-f";
+    "strategist-f";
+    "gambler-f";
+    "lecturer-f";
+    "oracle-f";
+    "diviner-f";
+    (* campaign characters *)
+    "catwoman";
+    "chronomaster";
+    "colors";
+    "deer";
+    "dreamweaver";
+    "duckwoman";
+    "emotion";
+    "fairy_knight";
+    "girl";
+    "goatwoman";
+    "kahjivir";
+    "kinetician";
+    "lightstave";
+    "paganist";
+    "powermancer";
+    "quantumancer";
+    "rabbit";
+    "rogue";
+    "shadowcaster";
+    "soulbinder";
+    "soulreaper";
+    "sower";
+    "spiritshaman";
+    "warp";
+  ]
+
+let gender_of_portrait id = if List.mem id woman_portraits then Woman else Man
+
 type opponent = { opp_bot : string; opp_kind : string; opp_portrait : string; opp_level : int }
 
 (* The AI faces, in Scala [AiLevel] order. Gambler is not ported, so those

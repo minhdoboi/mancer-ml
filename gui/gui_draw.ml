@@ -286,6 +286,27 @@ let wrap ?font size w s =
   in
   List.rev (if cur = "" then lines else cur :: lines)
 
+(* ----------------------------------------------------------- session clock *)
+
+(* [game.duration]: draw the whole-session clock in the frame's top-right
+   corner. Set at start-up from {!Prefs.show_duration}; the Game tab's checkbox
+   flips it. *)
+let show_clock = ref true
+
+let format_duration seconds =
+  let s = if seconds < 0. then 0 else int_of_float seconds in
+  Printf.sprintf "%02d:%02d" (s / 3600) (s mod 3600 / 60)
+
+(* The elapsed session clock, a small grey label with a dark shadow so it stays
+   readable over any backdrop while staying quiet. A HUD fixed to the frame,
+   not to the board. *)
+let draw_game_clock ~elapsed =
+  if !show_clock then (
+    let s = format_duration elapsed in
+    let x = vw -. 10. -. text_w ~font:bold 20. s in
+    text ~font:bold ~size:20. ~color:(rgba 0 0 0 130) (x +. 1.) 7. s;
+    text ~font:bold ~size:20. ~color:muted x 6. s)
+
 (* ---------------------------------------------------------------- shapes *)
 
 let fill ?(round = 0.12) r c = R.draw_rectangle_rounded (screen r) round 6 (alpha_color c)
@@ -401,22 +422,26 @@ let play_sound ?(volume = 0.7) name =
    A card with no clip of its own borrows its base house's: anger is fire's variant
    and fear is air's, so their spells sound like the fire/air cards they mirror,
    and the other variant houses' spells take the clip of the card they mirror
-   (Retirement's calm chime is Meditate's, Rain of Tears is Acidic shower's, Care
-   is Natures care's, Sexual Bond is Plant therapy's). *)
-let card_sound_name (c : card) =
+   (Retirement's calm chime is Meditate's, Care is Natures care's; Rain of Tears
+   has its own rain-and-sob mix, Sexual Bond its own sparkling stars, Fear of
+   Fear its own dread and Ghost Invasion its own ghosts).  Three of them are
+   spoken aloud, so each has a man's and a woman's take: the caller passes the
+   caster's gender (or, for Fear of Fear, the screaming target's). *)
+let card_sound_name ?(gender = Table.Man) (c : card) =
+  let voice base = match gender with Table.Woman -> base ^ "-woman" | Table.Man -> base in
   match c.key with
   | "sadness.retirement" -> "meditate"
-  | "sadness.tears" -> "acidicshower"
+  | "sadness.tears" -> voice "tears"
   | "joy.care" -> "naturescare"
-  | "joy.bond" -> "planttherapy"
+  | "joy.bond" -> "stars"
   | "joy.burst" -> "solarburst"
   | "anger.wave" -> "flamewave"
-  | "anger.inferno" -> "inferno"
+  | "anger.inferno" -> voice "inferno"
   | "anger.apocalypse" -> "apocalypse"
   | "fear.strike" -> "calltothunder"
   | "fear.spirit" -> "lightnin"
-  | "fear.invasion" -> "onslaughtofsouls"
-  | "fear.fear" -> "twister"
+  | "fear.invasion" -> "ghosts"
+  | "fear.fear" -> voice "fear"
   (* Eternal Rage burns now, so it borrows a fire clip instead of its own *)
   | "reaper.rage" -> "flamewave"
   (* no clip of its own: the smith's blow borrows the gauntlet's heavy impact *)
@@ -425,7 +450,8 @@ let card_sound_name (c : card) =
   | "elitesoldiers.sniper" -> "shotgun"
   | _ -> Assets.english_card_name c |> String.lowercase_ascii |> String.split_on_char ' ' |> String.concat ""
 
-let play_card_sound (c : card) = play_sound ~volume:0.9 (card_sound_name c)
+let play_card_sound ?(gender = Table.Man) (c : card) =
+  play_sound ~volume:0.9 (card_sound_name ~gender c)
 
 (* [r] covered, cropped to its aspect ratio *)
 let image ?(tint = R.Color.white) tex r =

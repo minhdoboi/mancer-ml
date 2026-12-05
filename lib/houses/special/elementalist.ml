@@ -34,12 +34,27 @@ let freeze : card_effect =
   Player.add_desc_mod op skip_turn_mod;
   Player.add_effect op (On_end_turn, unfreeze_chain)
 
+(* The extra sylph phase may only be spent on the special house, so it is
+   pointless when no special card is affordable: opening it would just ask the
+   player to pass.  [hide_basic_mod] still goes on and comes off at end of
+   turn; only the transition is withheld. *)
+let special_playable (p : player_update) =
+  match
+    Array.find_opt
+      (fun h -> h.phd_house.h_index = special_house_index)
+      p.pstate.ps_desc.init_desc.pd_houses
+  with
+  | None -> false
+  | Some h ->
+      let hs = p.pstate.ps_houses.(special_house_index) in
+      Array.exists (fun cd -> is_available cd hs) (modded_cards p.pstate h)
+
 let sylph_effect : card_effect =
  fun env ->
   let p = player_of_env env in
   Player.add_desc_mod p incr_sylph_cost;
   Player.add_desc_mod p hide_basic_mod;
-  Player.add_transition p (Wait_player (env.env_player, Some sylph_phase));
+  if special_playable p then Player.add_transition p (Wait_player (env.env_player, Some sylph_phase));
   Player.add_effect p (On_end_turn, one_time_player_effect (remove_desc_mod hide_basic_mod))
 
 let salamand : card_effect =

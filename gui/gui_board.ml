@@ -135,6 +135,17 @@ let rec first_n n = function
   | _ when n <= 0 -> []
   | x :: tl -> x :: first_n (n - 1) tl
 
+(* The gender a spoken spell uses: Fear of Fear is the scream of the creature
+   it destroys, so its owner's; Scorching Voice and Rain of Tears are the
+   caster's own voice. The portraits pair is (owner, opponent). *)
+let gender_of_seat portraits pid =
+  Table.gender_of_portrait (if pid = owner then fst portraits else snd portraits)
+
+let spell_gender portraits (c : command) =
+  match c.cmd_card.key with
+  | "fear.fear" -> gender_of_seat portraits (other c.cmd_player)
+  | _ -> gender_of_seat portraits c.cmd_player
+
 let make_game ?(campaign = None) (setup : Table.setup) portraits table_of =
   (* Rematch / new fight: the victory banner and portrait halo never expire,
      so a fresh board must drop the previous game's overlay effects. *)
@@ -156,8 +167,9 @@ let make_game ?(campaign = None) (setup : Table.setup) portraits table_of =
         | e :: rest -> last_log := { e with notes = e.notes @ [ note ] } :: rest
         | [] -> ())
     | Ev_spell_played c ->
-        (* a spell with a delayed impact plays its sound from [queue_slides], once its effect starts *)
-        if Fx.sound_delay c.cmd_card.key = 0. then play_card_sound c.cmd_card;
+        (* a spell with a delayed impact plays its sound from [queue_slides], once its effect starts; a Blacksmith wielder spell is silent at cast and sounds with the ability its summon announces *)
+        if (not (Fx.defers_sound c.cmd_card.key)) && Fx.sound_delay c.cmd_card.key = 0. then
+          play_card_sound ~gender:(spell_gender portraits c) c.cmd_card;
         (* Pain of essence: a distant, not too loud scream *)
         if c.cmd_card.key = "conjurer.pain" then
           Option.iter
@@ -171,6 +183,11 @@ let make_game ?(campaign = None) (setup : Table.setup) portraits table_of =
               R.set_sound_volume s (0.85 *. game_level ());
               R.play_sound s)
             (Warcry.sound ())
+        else if c.cmd_card.key = "anger.wave" then
+          (* Scorching Breath plays its fire wave, but opens it with the
+             bull's snort (assets/sounds/bullbreath.mp3) so the roar rises
+             out of the animal. *)
+          play_sound ~volume:0.85 "bullbreath"
     | _ -> ());
     Option.iter (fun ui -> !board_event ui e) !ui_holder
   in
@@ -783,7 +800,7 @@ let queue_slides ui e =
       let fx_start = Option.map (run_fx ui) (Fx.for_spell (fx_layout ui) c) in
       if delay > 0. then
         let at = Option.value fx_start ~default:start +. delay in
-        ui.late_sounds <- (at, card_sound_name c.cmd_card) :: ui.late_sounds
+        ui.late_sounds <- (at, card_sound_name ~gender:(spell_gender ui.portraits c) c.cmd_card) :: ui.late_sounds
   | Ev_ability { kind; player; num; target } -> (
       match Fx.for_ability (fx_layout ui) ~kind ~player ~num ~target with
       | None -> ()
@@ -1479,6 +1496,11 @@ let draw_label_plate ?font ~size ~color x y s =
 (* A malus wears red, so the player reads the label as a handicap. *)
 let malus_color = rgba 236 112 112 255
 
+(* The named extra phase the player is in.  Scala draws it in gray in the
+   portrait plate (LifeLabel); the phase string is an i18n key for some houses
+   and a plain name for the others, and [Assets.text] passes both through. *)
+let phase_color = rgba 205 205 214 255
+
 (* Meteomancer: the Called Element is a symbol beside the life total — a flame
    for Fire, a drop for Water, spirals for Air, a leaf for Earth. Mistwalker
    keeps the element from the other side, which reads a question mark. *)
@@ -1673,6 +1695,13 @@ let draw_player_bar ui pid =
   draw_element_badge ui pid (tx +. text_w ~font:bold 22. life +. 10.) (y +. 7.);
   (* Scala DataPanel beside the life: souls, Dark power, eclipse shield, shaman buffs. *)
   let line_y = ref (y +. 36.) in
+  (* The phase the player is in (Wind's "Ball lightning phase", Blacksmith's
+     "select wielder phase"), right of the portrait under the life total. *)
+  (match p.ps_phase with
+  | Some phase when String.trim phase <> "" ->
+      draw_label_plate ~size:15. ~color:phase_color tx !line_y (Assets.text phase);
+      line_y := !line_y +. 19.
+  | _ -> ());
   (* Seasons: the passives still in force sit right under the life total. *)
   if Seasons.active_passives p <> [] then (
     draw_season_passives ui pid tx !line_y;

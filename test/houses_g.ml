@@ -149,6 +149,53 @@ let freeze_chain () =
   on_end u 0;
   check_bool "caster back" true (enabled_of u 0 "anger.werewolf")
 
+(* The sylph grants one extra special play.  When the special mana left after
+   the summon cannot pay for a single special card the phase would be empty, so
+   it is not opened: the turn ends normally. *)
+let sylph_skips_empty_phase () =
+  init_all_houses ();
+  let desc =
+    {
+      gd_players =
+        [|
+          Game.make_player_desc ~special:Elementalist.house Anger.house;
+          Game.make_player_desc ~special:Elementalist.house Anger.house;
+        |];
+    }
+  in
+  let s = Session.create desc in
+  let sylph =
+    { cmd_player = 0; cmd_card = card_by_key "elementalist.sylph"; cmd_input = Some 0; cmd_cost = 1; cmd_flag = None }
+  in
+  Session.submit s (Some sylph);
+  Alcotest.(check (option string))
+    "no empty sylph phase" None (Session.state s).players.(0).ps_phase;
+  check_bool "the sylph still landed" false (is_empty (Session.updater s) 0 0);
+  (match Session.status s with
+  | Session.To_move pid -> check_int "the turn moved on" 1 pid
+  | Session.Over _ -> Alcotest.fail "the game ended unexpectedly")
+
+(* With enough special mana a card is affordable, so the extra phase opens. *)
+let sylph_opens_when_special_available () =
+  init_all_houses ();
+  let desc =
+    {
+      gd_players =
+        [|
+          Game.make_player_desc ~special:Elementalist.house Anger.house;
+          Game.make_player_desc ~special:Elementalist.house Anger.house;
+        |];
+    }
+  in
+  let s = Session.create ~mana0:[ 4; 4; 4; 4; 8 ] ~mana1:[ 4; 4; 4; 4; 8 ] desc in
+  let sylph =
+    { cmd_player = 0; cmd_card = card_by_key "elementalist.sylph"; cmd_input = Some 0; cmd_cost = 1; cmd_flag = None }
+  in
+  Session.submit s (Some sylph);
+  Alcotest.(check (option string))
+    "the extra special play keeps its phase" (Some Elementalist.sylph_phase)
+    (Session.state s).players.(0).ps_phase
+
 (* ----------------------------------------------------------- high priest *)
 
 let scarab_covers () =
@@ -239,6 +286,8 @@ let () =
           Alcotest.test_case "golem" `Quick golem_grows;
           Alcotest.test_case "freeze" `Quick freeze_skips;
           Alcotest.test_case "freeze chain" `Quick freeze_chain;
+          Alcotest.test_case "sylph skips empty" `Quick sylph_skips_empty_phase;
+          Alcotest.test_case "sylph opens" `Quick sylph_opens_when_special_available;
         ] );
       ( "highpriest",
         [

@@ -29,16 +29,38 @@ let target_spot layout (c : command) =
   | Some n, Some pid -> Some (layout.slot_center pid n)
   | _ -> None
 
-(* The creature standing opposite a lane: that lane on the other side, or the
-   nearest one with a creature in it, so a shot aimed at a lane reads as a shot
-   at something.  An empty board still takes the lane itself. *)
-let opposite_spot layout (c : command) lane =
-  let foe = other (Option.value (Table.target_side c) ~default:c.cmd_player) in
-  if Option.is_some (layout.slot_card foe lane) then layout.slot_center foe lane
-  else
-    match List.sort (fun a b -> compare (abs (a - lane)) (abs (b - lane))) (layout.occupied foe) with
-    | [] -> layout.slot_center foe lane
-    | n :: _ -> layout.slot_center foe n
+(* Blacksmith wielder spells do not flare on the empty slot picked when the
+   spell is cast: they land on the creature the wielder phase summons.  The
+   board announces that summon (see blacksmith.ml) and [for_ability] draws the
+   overlay on the wielder's own lane, the way [for_spell] used to on the cast.
+   The bow is the exception: its arrow is loosed at the creature its run stuns,
+   announced with that creature as the target, so a bow with nothing to hit
+   draws no shot at all. *)
+let blacksmith_bow_recipe layout ~player ~lane ~target =
+  match target with
+  | None -> None
+  | Some (tp, tn) ->
+      let wielder = layout.slot_center player lane in
+      Some
+        (recipe ~sound:"mithrilbow" ~duration:mithril_bow_duration ~blocking:true (fun ~start ->
+             spawn_mithril_bow ~from_p:wielder ~to_p:(layout.slot_center tp tn) ~start))
+
+let blacksmith_gauntlet_recipe layout ~player ~lane =
+  let wielder = layout.slot_center player lane in
+  let foe_pid = other player in
+  let foe = slots_of foe_pid layout.slot_center in
+  recipe ~sound:"barguliangauntlet" ~duration:gauntlet_duration ~blocking:true (fun ~start ->
+      spawn_gauntlet ~wielder ~foe ~foe_pid ~start)
+
+let blacksmith_excalibur_recipe layout ~player ~lane =
+  let foe_pid = other player in
+  let wielder = layout.slot_center player lane in
+  let through =
+    if layout.slot_card foe_pid lane = None then layout.life foe_pid
+    else layout.slot_center foe_pid lane
+  in
+  recipe ~sound:"excalibur" ~duration:excalibur_duration ~blocking:true (fun ~start ->
+      spawn_excalibur ~wielder ~through ~start)
 
 (* Astral Storm sweeps the foe's whole row; the lash grazes the edge of the
    slots facing away from the caster, so it cuts across the row instead of
@@ -91,6 +113,27 @@ let sound_delay key =
   | "barbarians.dwarvenhammer" -> dwarven_hammer_swing (* the clang lands with the head *)
   | "elitesoldiers.sniper" -> buckshot_flight (* the blast lands with the pellets *)
   | _ -> 0.
+
+(* A Blacksmith wielder spell is cast onto an empty slot: its effect, and so
+   its clip, wait for the creature the wielder phase summons.  The cast is
+   silent, the sound rides the ability the summon announces (see [for_ability]).
+   The bow announces nothing on the summon: its clip rides the shot it looses
+   when its wielder's run stuns a creature. *)
+let blacksmith_wielder_sounds =
+  [
+    ("blacksmith.mithrilspear", "mithrilspear");
+    ("blacksmith.mithrilbow", "mithrilbow");
+    ("blacksmith.mithrilshield", "mithrilshield");
+    ("blacksmith.wizardshat", "wizardshat");
+    ("blacksmith.cloakanddagger", "cloakanddagger");
+    ("blacksmith.excalibur", "excalibur");
+    ("blacksmith.barguliangauntlet", "barguliangauntlet");
+  ]
+
+let defers_sound key = List.mem_assoc key blacksmith_wielder_sounds
+
+let blacksmith_sound key =
+  Option.value (List.assoc_opt key blacksmith_wielder_sounds) ~default:key
 
 let for_spell layout (c : command) =
   let player = c.cmd_player in
@@ -607,37 +650,14 @@ let for_spell layout (c : command) =
             (recipe ~duration:damnation_sigil_duration ~blocking:true (fun ~start ->
                  spawn_damnation_sigil ~at:(layout.slot_center tp n) ~pid:tp ~num:n ~start))
       | _ -> None)
-  | "blacksmith.mithrilbow" ->
-      (* the wielder looses the arrow itself, and it lands on the creature
-         standing in the opposite lane *)
-      let lane = match c.cmd_input with Some n when in_slot_range n -> n | _ -> 4 in
-      let wielder = Option.value (target_spot layout c) ~default:(layout.slot_center player lane) in
-      Some
-        (recipe ~duration:mithril_bow_duration ~blocking:true (fun ~start ->
-             spawn_mithril_bow ~from_p:wielder ~to_p:(opposite_spot layout c lane) ~start))
+  | "blacksmith.mithrilspear" | "blacksmith.mithrilbow" | "blacksmith.mithrilshield"
+  | "blacksmith.wizardshat" | "blacksmith.cloakanddagger" | "blacksmith.excalibur"
   | "blacksmith.barguliangauntlet" ->
-      (* the wielder's own fist punches, and the shock it throws runs the whole
-         of the opponent's row *)
-      let lane = match c.cmd_input with Some n when in_slot_range n -> n | _ -> 4 in
-      let wielder = Option.value (target_spot layout c) ~default:(layout.slot_center player lane) in
-      let foe = slots_of other layout.slot_center in
-      Some
-        (recipe ~duration:gauntlet_duration ~blocking:true (fun ~start ->
-             spawn_gauntlet ~wielder ~foe ~foe_pid:other ~start))
-  | "blacksmith.excalibur" ->
-      (* the wielder is the wielder's lane: the sword is driven through them and
-         comes out in the lane opposite, or into the opponent if nothing stands
-         there *)
-      let lane = match c.cmd_input with Some n when in_slot_range n -> n | _ -> 4 in
-      let wielder = Option.value (target_spot layout c) ~default:(layout.slot_center player lane) in
-      let foe_pid = Sp.other (Option.value (Table.target_side c) ~default:player) in
-      let through =
-        if layout.slot_card foe_pid lane = None then layout.life foe_pid
-        else layout.slot_center foe_pid lane
-      in
-      Some
-        (recipe ~duration:excalibur_duration ~blocking:true (fun ~start ->
-             spawn_excalibur ~wielder ~through ~start))
+      (* A wielder spell casts no overlay of its own: the effect waits for the
+         creature the wielder phase summons and flares on its slot then (see
+         [for_ability]).  Flying Chariot is carried by its Pegasus summon
+         slide, so it carries no look here either. *)
+      None
   | "barbarians.dwarvenhammer" ->
       (* a spectral hammer is forged in the air above the chosen creature and
          driven straight down onto it like a smith's blow, and the creature
@@ -1054,6 +1074,26 @@ let for_ability layout ~kind ~player ~num ~target =
               spawn_sling_stone ~from_:(layout.slot_center player num)
                 ~to_:(layout.slot_center tp tn) ~start))
         target
+  | "blacksmith.mithrilspear" | "blacksmith.mithrilshield"
+  | "blacksmith.wizardshat" | "blacksmith.cloakanddagger" -> (
+      (* A wielder spell's cast overlay is deferred to here: it lands on the
+         creature the wielder phase summoned, on that creature's own slot. *)
+      match Spell_looks.get kind with
+      | None -> None
+      | Some look ->
+          let own = slots_of player layout.slot_center in
+          let foe = slots_of (other player) layout.slot_center in
+          let at = layout.slot_center player num in
+          Some
+            (recipe ~sound:(blacksmith_sound kind) ~duration:(style_duration look) ~blocking:true
+               (fun ~start ->
+                 spawn_style look ~own ~foe ~own_life:(layout.life player)
+                   ~foe_life:(layout.life (other player)) ~target:(Some at) ~start)))
+  | "blacksmith.mithrilbow" -> blacksmith_bow_recipe layout ~player ~lane:num ~target
+  | "blacksmith.barguliangauntlet" ->
+      Some (blacksmith_gauntlet_recipe layout ~player ~lane:num)
+  | "blacksmith.excalibur" ->
+      Some (blacksmith_excalibur_recipe layout ~player ~lane:num)
   | _ -> None
 
 let demo_names =
