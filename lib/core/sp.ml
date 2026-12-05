@@ -191,6 +191,9 @@ and player_data =
      slot_id.  The list lives in the infecting player's data, so it travels
      with simulations and the count on a creature is its opponent's entry. *)
   | Plague_data of (int * int) list
+  (* Blacksmith: wielder spells already cast and waiting for the next creature
+     the owner summons.  Keys are the spell card keys, oldest first. *)
+  | Blacksmith_data of string list
 
 and input_spec =
   | No_input
@@ -337,6 +340,10 @@ and player_state = {
   mutable ps_effects : (phase * card_effect) list;
   mutable ps_data : player_data;
   mutable ps_transitions : transition list;
+  (* The named extra phase the player is in, if any (Scala's LifeLabel phase
+     plate): set when a [Wait_player] is consumed and cleared when the player's
+     turn really ends. *)
+  mutable ps_phase : string option;
   mutable ps_maluses : player_malus list;
 }
 
@@ -428,6 +435,10 @@ and slots_update = {
   mutable slot_updates : slot_update array;
   mutable logs : board_event list;
   mutable on_dead_hook : dead -> unit;
+  (* Fires right after [Ev_summon], before the on-summon reactions: a house
+     that decorates a creature once it has really landed (the Blacksmith's
+     wielder) runs here, so the board has already announced the summon. *)
+  mutable on_summon_hook : summon_event -> unit;
   (* Scala slots.update.after: add, remove, and move *)
   mutable after_change : unit -> unit;
 }

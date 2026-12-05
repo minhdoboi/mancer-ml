@@ -50,6 +50,10 @@ val for_spell : layout -> command -> recipe option
 val sound_delay : string -> float
 (** Seconds after a spell's effect starts that its sound begins (0 for most spells). *)
 
+val defers_sound : string -> bool
+(** The card is silent when cast: its clip plays with the ability it announces
+    later (Blacksmith wielder spells). *)
+
 
 val mana_arcs : from_:spot -> links:(spot * bool) list -> recipe
 (** Contextual mana arcs from a creature to the house labels it moved: light

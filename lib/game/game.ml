@@ -88,6 +88,7 @@ let initial_player_state ?(life = default_life) (mana : int list) (d : player_de
       | Some h -> h.phd_house.h_data
       | None -> No_player_data);
     ps_transitions = [];
+    ps_phase = None;
     ps_maluses = [];
   }
 
@@ -194,6 +195,21 @@ let expand_flags (cmd : command) =
     List.init 4 (fun i -> { cmd with cmd_flag = Some (Called_element i) })
   else [ cmd ]
 
+(* The Blacksmith wielder phase exists to summon the creature the queued spell
+   will ride, and only one of cost <= max_wielder_cost can ride it.  Any other
+   card (a pricier creature, or a spell) stays in hand but is not offered, so
+   the phase cannot be spent on it and the queued spell lost. *)
+let filter_wielder_phase phase cmds =
+  match phase with
+  | Some p when p = Blacksmith.wielder_phase ->
+      List.filter
+        (fun (c : command) ->
+          match c.cmd_card.creature_body with
+          | Some _ -> c.cmd_card.cost <= Blacksmith.max_wielder_cost
+          | None -> false)
+        cmds
+  | _ -> cmds
+
 let legal_commands pid (desc : game_desc) (state : game_state) =
   let p = state.players.(pid) in
   let houses = player_houses pid desc state in
@@ -207,6 +223,7 @@ let legal_commands pid (desc : game_desc) (state : game_state) =
       houses
   in
   order_moves ~enemy:state.players.(other pid) raw
+  |> filter_wielder_phase p.ps_phase
 
 let available_commands (u : updater) (p : player_update) =
   (* Cheapest card, frontmost open slot — not Choices interleaving. Live desc
@@ -255,6 +272,7 @@ let available_commands (u : updater) (p : player_update) =
           | No_input -> [ command cd None ])
       |> List.concat_map expand_flags)
   |> List.stable_sort (fun a b -> compare a.cmd_cost b.cmd_cost)
+  |> filter_wielder_phase pstate.ps_phase
 
 let bot_move u p = List.nth_opt (available_commands u p) 0
 

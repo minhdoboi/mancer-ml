@@ -263,6 +263,43 @@ let simulations_are_silent () =
   ignore (Game.simulate desc (Session.state s) 0 (greedy s));
   check_int "no events from a simulation" before (List.length (events ()))
 
+(* A WaitPlayer transition publishes its phase name while the extra play is
+   pending — the label the board prints right of the portrait — and the turn
+   that really ends takes it down again (Scala GameSession.submit). *)
+let wait_player_publishes_phase () =
+  init_all_houses ();
+  let desc =
+    {
+      gd_players =
+        [|
+          Game.make_player_desc ~special:Wind.house Anger.house;
+          Game.make_player_desc ~special:Wind.house Anger.house;
+        |];
+    }
+  in
+  let mana = [ 9; 9; 9; 9; 9 ] in
+  let s = Session.create ~mana0:mana ~mana1:mana desc in
+  let ball () =
+    {
+      cmd_player = 0;
+      cmd_card = card_by_key "wind.BallLightning.name";
+      cmd_input = None;
+      cmd_cost = 3;
+      cmd_flag = None;
+    }
+  in
+  Alcotest.(check (option string))
+    "no phase before the cast" None (Session.state s).players.(0).ps_phase;
+  Session.submit s (Some (ball ()));
+  Alcotest.(check (option string))
+    "the extra play names its phase" (Some Wind.bl_phase) (Session.state s).players.(0).ps_phase;
+  Session.submit s (Some (ball ()));
+  Alcotest.(check (option string))
+    "a second extra play renames it" (Some Wind.bl_phase) (Session.state s).players.(0).ps_phase;
+  Session.submit s None;
+  Alcotest.(check (option string))
+    "the real turn end clears it" None (Session.state s).players.(0).ps_phase
+
 let () =
   let open Alcotest in
   run "session"
@@ -276,6 +313,7 @@ let () =
           test_case "custom targets" `Quick custom_targets_get_a_slot;
           test_case "target slot" `Quick target_slot_offers_open_slots;
           test_case "simulations silent" `Quick simulations_are_silent;
+          test_case "wait player phase" `Quick wait_player_publishes_phase;
         ] );
       ( "events",
         [

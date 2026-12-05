@@ -136,6 +136,8 @@ let custom =
     "vampires.flock";
     "vampires.ties";
     "warp.quake";
+    (* the three Blacksmith spells whose look follows the wielder, not the cast:
+       [for_ability] draws them once the wielder phase has summoned its creature *)
     "blacksmith.mithrilbow";
     "blacksmith.excalibur";
     "blacksmith.barguliangauntlet";

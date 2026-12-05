@@ -390,6 +390,24 @@ let () =
         Fx.spawn_demo (fx_layout ui) name;
         demo_done := true
     | _ -> ());
+    (* TEMP-DEBUG: MARK_DEMO="spear,hat" draws those marks on the first player-0 creature.
+       Only the shown copy is touched, so the simulation is untouched. *)
+    (match Sys.getenv_opt "MARK_DEMO", !screen with
+    | Some spec, Game ui ->
+        let marks =
+          if spec = "none" then []
+          else
+            String.split_on_char ',' spec
+            |> List.map (fun k -> { Sp.bm_key = k; bm_used = false; bm_target = 0 })
+        in
+        let st = ui.shown in
+        let ps = st.players.(0) in
+        let n = Array.length ps.ps_slots in
+        let slots = Array.init n (fun i -> Option.map (fun ss -> { ss with marks }) ps.ps_slots.(i)) in
+        let players = Array.copy st.players in
+        players.(0) <- { ps with ps_slots = slots };
+        ui.shown <- { players }
+    | _ -> ());
     (* A language picked in the settings dialog: reload the i18n bundle and the
        font atlas (a script's glyphs are cut into it), then redraw. Done here,
        between frames, so no draw is using the fonts that are freed. *)

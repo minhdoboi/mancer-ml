@@ -156,8 +156,9 @@ let make_game ?(campaign = None) (setup : Table.setup) portraits table_of =
         | e :: rest -> last_log := { e with notes = e.notes @ [ note ] } :: rest
         | [] -> ())
     | Ev_spell_played c ->
-        (* a spell with a delayed impact plays its sound from [queue_slides], once its effect starts *)
-        if Fx.sound_delay c.cmd_card.key = 0. then play_card_sound c.cmd_card;
+        (* a spell with a delayed impact plays its sound from [queue_slides], once its effect starts; a Blacksmith wielder spell is silent at cast and sounds with the ability its summon announces *)
+        if (not (Fx.defers_sound c.cmd_card.key)) && Fx.sound_delay c.cmd_card.key = 0. then
+          play_card_sound c.cmd_card;
         (* Pain of essence: a distant, not too loud scream *)
         if c.cmd_card.key = "conjurer.pain" then
           Option.iter
@@ -1479,6 +1480,11 @@ let draw_label_plate ?font ~size ~color x y s =
 (* A malus wears red, so the player reads the label as a handicap. *)
 let malus_color = rgba 236 112 112 255
 
+(* The named extra phase the player is in.  Scala draws it in gray in the
+   portrait plate (LifeLabel); the phase string is an i18n key for some houses
+   and a plain name for the others, and [Assets.text] passes both through. *)
+let phase_color = rgba 205 205 214 255
+
 (* Meteomancer: the Called Element is a symbol beside the life total — a flame
    for Fire, a drop for Water, spirals for Air, a leaf for Earth. Mistwalker
    keeps the element from the other side, which reads a question mark. *)
@@ -1673,6 +1679,13 @@ let draw_player_bar ui pid =
   draw_element_badge ui pid (tx +. text_w ~font:bold 22. life +. 10.) (y +. 7.);
   (* Scala DataPanel beside the life: souls, Dark power, eclipse shield, shaman buffs. *)
   let line_y = ref (y +. 36.) in
+  (* The phase the player is in (Wind's "Ball lightning phase", Blacksmith's
+     "select wielder phase"), right of the portrait under the life total. *)
+  (match p.ps_phase with
+  | Some phase when String.trim phase <> "" ->
+      draw_label_plate ~size:15. ~color:phase_color tx !line_y (Assets.text phase);
+      line_y := !line_y +. 19.
+  | _ -> ());
   (* Seasons: the passives still in force sit right under the life total. *)
   if Seasons.active_passives p <> [] then (
     draw_season_passives ui pid tx !line_y;
