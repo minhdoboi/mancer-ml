@@ -286,6 +286,27 @@ let wrap ?font size w s =
   in
   List.rev (if cur = "" then lines else cur :: lines)
 
+(* ----------------------------------------------------------- session clock *)
+
+(* [game.duration]: draw the whole-session clock in the frame's top-right
+   corner. Set at start-up from {!Prefs.show_duration}; the Game tab's checkbox
+   flips it. *)
+let show_clock = ref true
+
+let format_duration seconds =
+  let s = if seconds < 0. then 0 else int_of_float seconds in
+  Printf.sprintf "%02d:%02d" (s / 3600) (s mod 3600 / 60)
+
+(* The elapsed session clock, a small grey label with a dark shadow so it stays
+   readable over any backdrop while staying quiet. A HUD fixed to the frame,
+   not to the board. *)
+let draw_game_clock ~elapsed =
+  if !show_clock then (
+    let s = format_duration elapsed in
+    let x = vw -. 10. -. text_w ~font:bold 20. s in
+    text ~font:bold ~size:20. ~color:(rgba 0 0 0 130) (x +. 1.) 7. s;
+    text ~font:bold ~size:20. ~color:muted x 6. s)
+
 (* ---------------------------------------------------------------- shapes *)
 
 let fill ?(round = 0.12) r c = R.draw_rectangle_rounded (screen r) round 6 (alpha_color c)

@@ -23,6 +23,7 @@ let defaults () =
       check_string "portrait" "van-loc" (Prefs.player_portrait p);
       check_string "ai" "summoner" (Prefs.ai_opponent p);
       check_bool "debug" false (Prefs.debug_mode p);
+      check_bool "duration" true (Prefs.show_duration p);
       check_string "campaign" "day_start" (Prefs.campaign_position p))
 
 let round_trip () =
@@ -38,6 +39,7 @@ let round_trip () =
       Prefs.set_setup_specials p ([ "zen"; "wind" ], [ "Troopers" ]);
       Prefs.set_setup_budget p 500;
       Prefs.set_setup_portraits p ("gale", "oracle-f");
+      Prefs.set_show_duration p false;
       let q = Prefs.load ~path () in
       check_string "language" "fr" (Prefs.language q);
       check_float "sound" 0.5 (Prefs.sound_level q);
@@ -51,6 +53,7 @@ let round_trip () =
         (let a, b = Prefs.setup_specials q in
          String.concat ";" a ^ "," ^ String.concat ";" b);
       Alcotest.(check int) "budget" 500 (Prefs.setup_budget q);
+      check_bool "duration" false (Prefs.show_duration q);
       check_string "portrait shared" "gale" (Prefs.player_portrait q))
 
 (* A file written by the Scala game (or by hand) loads the same way. *)

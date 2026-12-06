@@ -314,6 +314,10 @@ let () =
       exit (if bad then 1 else 0)
   | _ -> ());
   let screen = ref (Lobby (new_lobby ())) in
+  (* The whole session's clock: from launch, across the lobby and every board,
+     so it reads the same wherever the player is. *)
+  let session_start = R.get_time () in
+  show_clock := (try Prefs.show_duration (Prefs.load ()) with _ -> true);
   let fight ?(persist = true) lobby =
     if persist then persist_duel lobby;
     drop_dialog ();
@@ -691,6 +695,7 @@ let () =
                   ~on_budget:(fun ms -> ui.budget_ms <- ms)
                   ~close:(fun () -> ui.settings <- None)
             | None -> ()));
+    draw_game_clock ~elapsed:(R.get_time () -. session_start);
     draw_chrome ();
     R.end_drawing ();
     (* Closes the frame for the dialog voice-over: a frame that showed no line

@@ -28,6 +28,7 @@ let key_campaign_wake_far = "campaign.wake.far"
 let key_campaign_class = "campaign.class"
 let key_campaign_difficulty = "campaign.difficulty"
 let key_debug_mode = "debug.mode"
+let key_show_duration = "game.duration"
 let key_ambient_sound = "sound.ambient"
 let key_voice_level = "sound.voice"
 let key_ambient_level = "sound.ambient.level"
@@ -55,6 +56,8 @@ let default_campaign_position = "day_start"
 let default_campaign_class = "shaman"
 (* The campaign bot time: normal is the old 1 s default. *)
 let default_campaign_difficulty = "normal"
+(* The board clock in the top-right corner, on unless turned off. *)
+let default_show_duration = true
 let default_language = "en"
 let default_budget_ms = 1000
 let default_seats = ("human", "oracle")
@@ -166,6 +169,8 @@ let ai_opponent t = Option.value (get_nonempty t key_ai_opponent) ~default:defau
 let set_ai_opponent t v = persist t [ (key_ai_opponent, v) ]
 let debug_mode t = get_bool t key_debug_mode
 let set_debug_mode t v = persist t [ (key_debug_mode, string_of_bool v) ]
+let show_duration t = get_bool ~default:default_show_duration t key_show_duration
+let set_show_duration t v = persist t [ (key_show_duration, string_of_bool v) ]
 let user_name t = get_nonempty t key_user_name
 
 let card_theme t =

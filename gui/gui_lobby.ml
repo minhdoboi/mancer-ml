@@ -109,6 +109,7 @@ type game_settings = {
   mutable ambient_enabled : bool;
   mutable lang : string;
   mutable debug : bool;
+  mutable show_duration : bool;
   mutable tab : int;
   mutable class_scroll : float;
   mutable class_drag : bool;
@@ -152,6 +153,7 @@ let game_settings_from_prefs () =
     ambient_enabled = Prefs.ambient_sound prefs;
     lang = Prefs.language prefs;
     debug = Prefs.debug_mode prefs;
+    show_duration = Prefs.show_duration prefs;
     tab = 0;
     class_scroll = 0.;
     class_drag = false;
@@ -706,7 +708,12 @@ let draw_game_settings gs ~show_seed ~on_budget ~close =
       checkbox ~checked:gs.debug ~x:(box.x +. 24.) ~y:debug_y ~max_w:(box.w -. 48.)
         (Assets.text "settings.debug") (fun () ->
           gs.debug <- not gs.debug;
-          try Prefs.set_debug_mode (Prefs.load ()) gs.debug with _ -> ())
+          try Prefs.set_debug_mode (Prefs.load ()) gs.debug with _ -> ());
+      checkbox ~checked:gs.show_duration ~x:(box.x +. 24.) ~y:(debug_y +. 30.) ~max_w:(box.w -. 48.)
+        (Assets.text "settings.duration") (fun () ->
+          gs.show_duration <- not gs.show_duration;
+          (try Prefs.set_show_duration (Prefs.load ()) gs.show_duration with _ -> ());
+          show_clock := gs.show_duration)
   | 2 ->
       (* The campaign class and difficulty. Both used to sit on the campaign
          map; the map's Settings button opens this tab. The campaign deal comes
