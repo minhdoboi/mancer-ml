@@ -6,9 +6,9 @@ unlock `after_any` ; bot `gambler` ; **vie pleine, 60 points de vie** — le nœ
 ne fixe aucune valeur ; nœud non passable). Yuelan est un maître du temps :
 ses trois répliques sont un compte, une dette et un sablier. Le vocabulaire est
 celui de la comptabilité — on ne combat pas le temps, on le paie. Sa réplique de
-défaite ouvre un dernier champ, celui de la théorie de l'information : le temps
-n'y est plus seulement une somme à régler, mais une grandeur physique qu'on
-prétend comprimer.
+défaite ouvre un dernier champ, celui de la sémiotique : le temps n'y est plus
+seulement une somme à régler, mais une grandeur physique qu'on prétend comprimer
+et manipuler dans un système de signes.
 
 **Ton.** Yuelan dit `ta` et `ngươi`, avec la distance d'un créancier plutôt que
 la férocité d'un adversaire. Elle ne menace pas : elle **constate une dette**.
@@ -22,11 +22,11 @@ temps, exactement comme il y a trois répliques.
 
 ## 1. `message` — le temps compté
 
-> Số phút của ngươi đã bị đếm. Trong mọi ván chơi, ngươi đã dâng cho ta biết bao thời gian - và tất cả sẽ dẫn ngươi tới bại trận. Món nợ sẽ được thanh toán... ngay!
+> Số phút của ngươi đã bị đếm. Trong mọi ván chơi, ngươi đã dâng cho ta biết bao thời gian - và tất cả sẽ dẫn ngươi tới bại trận. Thời gian lãng phí vì sợ hãi hay vì niềm vui. Món nợ sẽ được thanh toán... ngay!
 
 *Le nombre de tes minutes est compté. Dans toutes tes parties, tu m'as offert
-tant de temps — et tout cela te mènera à la défaite. La dette sera réglée...
-maintenant !*
+tant de temps — et tout cela te mènera à la défaite. Du temps gaspillé par peur
+ou par joie. La dette sera réglée... maintenant !*
 
 ### `Số phút` — le nombre de minutes
 
@@ -96,6 +96,20 @@ maintenant !*
   `campaign.disciples.md`). `bại trận` n'est pas un échec, c'est une armée
   défaite — l'image est chevaleresque, presque anachronique dans un jeu de
   cartes.
+
+### `Thời gian lãng phí vì sợ hãi hay vì niềm vui` — le temps gaspillé par peur ou par joie
+
+- `lãng phí` : gaspiller, laisser perdre (**sino-vietnamien `浪費`**) : `lãng`
+  浪 (« gaspiller ») + `phí` 費 (« dépenser »). Le temps n'est plus seulement
+  compté : il est déclaré perdu.
+- `sợ hãi` : peur, épouvante ; `sợ` est **purement vietnamien** (voir `nỗi sợ`
+  chez `technomage`, `campaign.technomage.md`) et `hãi` est **sino-vietnamien
+  `駭`**, « effrayer ». `niềm vui` : joie ; `niềm` (« sentiment ») et `vui`
+  (« joyeux ») sont **purement vietnamiens** (voir `vui` chez `elementalist`,
+  `campaign.elementalist.md`).
+- La phrase nominale juxtapose les deux motifs sans les hiérarchiser : par peur
+  ou par joie, le temps est également gaspillé. Le don consenti devient une
+  dépense vaine au compte de Yuelan.
 
 ### `Món nợ` — la dette
 
@@ -173,11 +187,11 @@ victoire avant que je ne retourne le sablier.*
 
 ## 3. `lose` — le compte soldé
 
-> Đã đếm và đã tiêu. Ngồi lại một lát với nỗi hối tiếc đi. Ngươi sẽ học được rằng mật độ thời gian không thể bị nén lại và thao túng trong một không gian thông tin. Quay lại nếu còn chút cát nào.
+> Đã đếm và đã tiêu. Ngồi lại một lát với nỗi hối tiếc đi. Không một lời. Ngươi sẽ học được rằng mật độ thời gian không thể bị nén lại và thao túng trong một hệ thống ký hiệu. Quay lại nếu còn chút cát nào.
 
-*Compté, et dépensé. Assieds-toi un moment avec ton regret. Tu apprendras que la
-densité du temps ne peut être comprimée ni manipulée dans un espace
-d'information. Reviens s'il reste un peu de sable.*
+*Compté, et dépensé. Assieds-toi un moment avec ton regret. Pas un mot. Tu
+apprendras que la densité du temps ne peut être comprimée ni manipulée dans un
+système de signes. Reviens s'il reste un peu de sable.*
 
 (`đếm` est expliqué au § 1.)
 
@@ -206,6 +220,15 @@ d'information. Reviens s'il reste un peu de sable.*
   vietnamien** (« regretter ce qui est perdu »).
 - « Sit with your regret » : Yuelan ne console pas, elle prolonge la
   conscience de la perte. Le regret est le dernier intérêt que paie le joueur.
+
+### `Không một lời` — pas un mot
+
+- `không` : négation ; `một` : un ; `lời` : parole, mot. Ces trois mots sont
+  **purement vietnamiens** ; pour `lời`, voir `lời đòi đấu lại` chez `zen`
+  (`campaign.zen.md`).
+- Cette phrase nominale vaut ordre de silence. Yuelan interrompt le regret avant
+  qu'il ne devienne lamentation, puis impose sa leçon : le joueur doit écouter
+  sans répondre.
 
 ### `Ngươi sẽ học được` — tu apprendras
 
@@ -241,17 +264,18 @@ d'information. Reviens s'il reste un peu de sable.*
   trouble que le neutre `điều khiển`.
 - Le jeu l'emploie déjà pour le **Kinetician** (`Thao túng các ô`, `Kẻ thao
   túng`, clés `kinetician.*`), autre spécialiste qui plie les règles à sa main.
-  Ici, `không thể ... thao túng` : l'espace d'information oppose un refus à
-  cette prétention.
+  Ici, `không thể ... thao túng` : le système de signes oppose un refus à cette
+  prétention.
 
-### `không gian thông tin` — l'espace d'information
+### `hệ thống ký hiệu` — le système de signes
 
-- **Sino-vietnamien `空間` + `通信`/`信息`** : `không gian` 空間 (« espace ») ;
-  `thông tin` (« information », mot savant du monde des transmissions).
-- Le cadre conceptuel de la phrase : ce n'est plus le jeu de cartes, c'est un
-  espace abstrait où circule l'information. Yuelan y ruine par avance toute
-  tentative de réduire le temps à une donnée maniable — le `thao túng` n'a pas
-  prise sur la `mật độ`.
+- **Sino-vietnamien `系統` + `記號`** : `hệ thống` 系統 (« système ») ;
+  `ký hiệu` 記號 (« signe, symbole »). Registre savant, désormais sémiotique
+  plutôt qu'informatique.
+- Le cadre conceptuel de la phrase : ce n'est plus le jeu de cartes, ni même un
+  espace où circule l'information, mais un système organisé de signes. Yuelan y
+  ruine par avance toute tentative de réduire le temps à une donnée maniable —
+  le `thao túng` n'a pas prise sur la `mật độ`.
 
 ### `Quay lại` — reviens
 

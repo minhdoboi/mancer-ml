@@ -7,7 +7,7 @@
 module R = Raylib
 
 let sample_rate = 44100
-let chunk = 8192 (* frames per update (~186 ms) = one stream sub-buffer, so a slow frame cannot starve it *)
+let chunk = 8192 (* frames per update (~186 ms) = one stream sub-buffer *)
 let intensity = 0.8
 let wind_level = 0.35
 let speed = 1.0
@@ -73,9 +73,6 @@ type t = {
 let state : t option ref = ref None
 
 let create ~volume () =
-  (* the default is the size of ONE sub-buffer; the stream has two, and each
-     update must fill exactly one *)
-  R.set_audio_stream_buffer_size_default chunk;
   let stream = R.load_audio_stream sample_rate 16 2 in
   R.play_audio_stream stream;
   Some
@@ -144,8 +141,8 @@ let fill o ~target ~waves_target ~volume =
   o.frame <- o.frame + chunk;
   R.update_audio_stream o.stream (Ctypes.to_voidp (Ctypes.CArray.start o.buf)) chunk
 
-(* Call once per frame. [active] is true while the lobby (beach) or a wind board
-   ([wind], wind only) is on screen;
+(* Call regularly from the ambience worker. [active] is true while the lobby
+   (beach) or a wind board ([wind], wind only) is on screen;
    [volume] reads the persisted sound level (cached, the prefs file is re-read
    about once a second). *)
 let update ~active ~wind ~volume =

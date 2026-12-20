@@ -77,11 +77,10 @@ let switch m =
   R.seek_music_stream (current m) 0.;
   R.play_music_stream (current m)
 
-let update ~active ~volume =
+let update ~dt ~active ~volume =
   (match !state with None when active -> state := create () | _ -> ());
   Option.iter
     (fun m ->
-      let dt = Float.min 0.1 (R.get_frame_time ()) in
       let step = dt /. ambient_time in
       m.ambient <- (if active then Float.min 1. (m.ambient +. step) else Float.max 0. (m.ambient -. step));
       (* a fresh visit starts the alternation from the first clip *)

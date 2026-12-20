@@ -209,7 +209,7 @@
     "limbo": { "gender": "man", "age": "older", "tone": "deep" },
     "gardener": { "gender": "man", "age": "older", "tone": "deep" },
     "seasons": { "gender": "man", "age": "older", "tone": "deep" },
-    "elder": { "gender": "man", "age": "older", "tone": "deep" },
+    "elder": { "gender": "man", "age": "mature", "tone": "calm" },
     "fisherman": { "gender": "man", "age": "older", "tone": "deep" },
     "pug": { "gender": "man", "age": "older", "tone": "deep" },
     "ram": { "gender": "man", "age": "older", "tone": "deep" },

@@ -1,10 +1,11 @@
 # Build the raylib GUI natively on each OS and zip it with scripts/package.sh.
-# Push a v* tag to attach the zips to a GitHub Release.
+# Push a v* tag to attach the zips to a GitHub Release. Push or update the dev
+# tag to publish a Linux-only snapshot prerelease.
 name: package
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "dev"]
   workflow_dispatch:
     inputs:
       target:
@@ -16,6 +17,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref_name == 'dev' }}
+
 jobs:
   # `matrix` is not available in a job-level `if`, so pick the targets here.
   plan:
@@ -26,6 +31,7 @@ jobs:
       - id: pick
         env:
           TARGET: ${{ inputs.target }}
+          DEV_SNAPSHOT: ${{ github.ref_type == 'tag' && github.ref_name == 'dev' }}
         run: |
           python3 - <<'PY' >>"$GITHUB_OUTPUT"
           import json, os
@@ -33,11 +39,14 @@ jobs:
           # built against (2.35 here), so never build on a rolling distro.
           every = [
               {"name": "linux-x64", "os": "ubuntu-22.04"},
-              {"name": "mac-aarch64", "os": "macos-15"},
-              {"name": "mac-x64", "os": "macos-15-intel"},
+              {"name": "mac-aarch64", "os": "macos-26"},
+              {"name": "mac-x64", "os": "macos-26-intel"},
               {"name": "windows-x64", "os": "windows-latest"},
           ]
           want = os.environ.get("TARGET") or "all"
+          if os.environ.get("DEV_SNAPSHOT") == "true":
+              # Development snapshots ship only the Linux build.
+              want = "linux-x64"
           picked = [t for t in every if want in ("all", t["name"])]
           print("matrix=" + json.dumps({"include": picked}))
           PY
@@ -122,9 +131,15 @@ jobs:
 
       - name: Package
         shell: bash
-        run: opam exec -- sh scripts/package.sh
         env:
           VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          DEV_SNAPSHOT: ${{ github.ref_type == 'tag' && github.ref_name == 'dev' }}
+        run: |
+          if [ "$DEV_SNAPSHOT" = "true" ]; then
+            # A fixed name lets each dev tag update replace the snapshot asset.
+            export VERSION=snapshot-dev
+          fi
+          opam exec -- sh scripts/package.sh
 
       - name: Check glibc floor (Linux)
         if: runner.os == 'Linux'
@@ -233,6 +248,17 @@ jobs:
         with:
           path: zips
           merge-multiple: true
+
+      - name: Remove the previous snapshot archive
+        if: github.ref_name == 'dev'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete-asset dev mancer-snapshot-dev-linux-x64.zip --yes 2>/dev/null || true
+
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name == 'dev' && 'Development snapshot' || github.ref_name }}
+          prerelease: ${{ github.ref_name == 'dev' }}
           files: zips/*.zip

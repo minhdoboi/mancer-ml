@@ -1,5 +1,6 @@
 (* Special house Shaman — port of priv/sp/house/Shaman.scala. The ghost wolf starts in the last of
-   the first five open slots; WolfMod replaces the first special while it is dead. *)
+   the first five open slots; WolfMod replaces the first special after its real death. Temporary
+   removals (moves and Warp/Battlemage silences) must not offer a second wolf. *)
 
 open Sp
 open Engine
@@ -50,12 +51,12 @@ let decr_special_cost_mod : desc_mod =
 let max_attack (p : player_update) default =
   Slots.foldl p.slots_update default (fun acc s -> max acc (Slot.get s).attack)
 
-let shadow_slots (me : slot_update) =
+let shadow_slots (p : player_update) =
   List.filter_map
     (fun n ->
-      let s = me.slots.player.slots_update.slot_updates.(n) in
+      let s = p.slots_update.slot_updates.(n) in
       if Option.is_some s.value then Some s else None)
-    (get_wolf me.slots.player).wo_shadows
+    (get_wolf p).wo_shadows
 
 let wolf_attack target d player =
   match target with
@@ -77,21 +78,20 @@ let wolf_reaction () =
     heal =
       (fun s amount ->
         Slot.do_heal s amount;
-        List.iter (fun sh -> Slot.heal sh amount) (shadow_slots s));
+        List.iter (fun sh -> Slot.heal sh amount) (shadow_slots s.slots.player));
     inflict =
       (fun s d ->
         Slot.damage_slot s d;
-        List.iter (fun sh -> Slot.inflict sh d) (shadow_slots s));
+        List.iter (fun sh -> Slot.inflict sh d) (shadow_slots s.slots.player));
     destroy =
       (fun s ->
         Slot.do_priv_destroy s;
-        List.iter Slot.destroy (shadow_slots s));
+        List.iter Slot.destroy (shadow_slots s.slots.player));
     stun =
       (fun s ->
         Slot.do_stun s;
-        List.iter Slot.stun (shadow_slots s));
+        List.iter Slot.stun (shadow_slots s.slots.player));
     self_protect = (fun d -> common_wolf_protect d (Reaction.bound_slot r).slots.player);
-    clean_up = (fun () -> Player.insert_desc_mod (Reaction.bound_slot r).slots.player wolf_mod);
   }
 
 let shadow_reaction () =
@@ -217,9 +217,9 @@ let full_moon : card_effect =
  fun env ->
   let p = player_of_env env in
   update_wolf p (fun w -> { w with wo_protection = w.wo_protection + 1 });
-  Option.iter
-    (fun s -> List.iter (fun a -> Slot.heal a 8) (Slot.filled_adjacent s))
-    (Slots.find_card p.slots_update wolf);
+  let heal_neighbors s = List.iter (fun a -> Slot.heal a 8) (Slot.filled_adjacent s) in
+  Option.iter heal_neighbors (Slots.find_card p.slots_update wolf);
+  List.iter heal_neighbors (shadow_slots p);
   Player.heal p 8
 
 let remove_fury : card_effect =
@@ -267,6 +267,9 @@ let shaman_listener () =
     default_listener with
     hl_init =
       (fun p ->
+        after_death p (fun dead ->
+            if is_wolf dead.d_slot.card.c_card && not (has_desc_mod p wolf_mod) then
+              Player.insert_desc_mod p wolf_mod);
         let opp = other_player p in
         let old_dead = opp.slots_update.on_dead_hook in
         opp.slots_update.on_dead_hook <-

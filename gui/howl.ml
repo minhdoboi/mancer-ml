@@ -50,24 +50,29 @@ let fire s v =
 
 (* A fresh board starts the whole sequence over. Needed because a rematch, a
    replay or a side switch builds the new game straight from the old one, so
-   the board never goes inactive and the [was_active] edge never fires. *)
-let reset () =
-  Option.iter
-    (fun w ->
-      R.stop_sound w.howl;
-      R.stop_sound w.second;
-      w.clock <- 0.;
-      w.intro_done <- false;
-      w.first_done <- false;
-      w.second_done <- false;
-      w.was_active <- false)
-    !state
+   the board never goes inactive and the [was_active] edge never fires. The
+   render thread only requests the reset; the audio worker applies it. *)
+let reset_requested = Atomic.make false
+let reset () = Atomic.set reset_requested true
 
-let update ~active ~volume =
+let apply_reset () =
+  if Atomic.exchange reset_requested false then
+    Option.iter
+      (fun w ->
+        R.stop_sound w.howl;
+        R.stop_sound w.second;
+        w.clock <- 0.;
+        w.intro_done <- false;
+        w.first_done <- false;
+        w.second_done <- false;
+        w.was_active <- false)
+      !state
+
+let update ~dt ~active ~volume =
+  apply_reset ();
   (match !state with None when active -> state := create () | _ -> ());
   Option.iter
     (fun w ->
-      let dt = Float.min 0.1 (R.get_frame_time ()) in
       (* a fresh visit starts the clock from the top and lets every howl sound again *)
       if active && not w.was_active then (
         w.clock <- 0.;

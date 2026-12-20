@@ -347,8 +347,8 @@ let rogue_path () =
   check_bool "no tinker yet" true (has_not done_ "tinker");
   check_bool "tinker" true (has (done_ @ [ "fishman" ]) "tinker");
   check_bool "battlemage" true (has (done_ @ [ "fishman"; "tinker" ]) "battlemage");
-  check_bool "snowblood" true (has (done_ @ [ "fishman"; "tinker"; "battlemage" ]) "snowblood");
-  check_bool "limbo" true (has (done_ @ [ "fishman"; "tinker"; "battlemage"; "snowblood" ]) "limbo")
+  check_bool "chronomaster" true (has (done_ @ [ "fishman"; "tinker"; "battlemage" ]) "chronomaster");
+  check_bool "limbo" true (has (done_ @ [ "fishman"; "tinker"; "battlemage"; "chronomaster" ]) "limbo")
 
 let shadow_path () =
   let done_ = [ "wind"; "faerie_druid"; "soulbinder"; "catboy"; Campaign.stay_land ] in
@@ -417,7 +417,7 @@ let warp_fork () =
   check_bool "mountain no darksider" true (has_not (girl @ [ Campaign.to_mountain ]) "darksider");
   check_bool "valley darksider" true (has (girl @ [ Campaign.to_valley ]) "darksider");
   check_bool "patou" true (has [ "wind"; "darksider" ] "patou");
-  check_bool "patou then limbo" true (has [ "wind"; "darksider"; "patou" ] "limbo")
+  check_bool "patou then snowblood" true (has [ "wind"; "darksider"; "patou" ] "snowblood")
 
 let priest_between_king_and_stave () =
   let base = [ "entomologist"; "disciples"; "junk"; "spiritshaman"; "paganist" ] in

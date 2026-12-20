@@ -1,6 +1,6 @@
 (* Distant wordless choir for the Limbo board. Voices are baked into wavetables
-   once, then the stream only mixes and filters — cheap enough for the GUI
-   thread. Same ambient toggle as the ocean and the earthquake rumble. *)
+   once, then the stream only mixes and filters during regular worker refills.
+   Same ambient toggle as the ocean and the earthquake rumble. *)
 
 module R = Raylib
 
@@ -116,7 +116,6 @@ let make_voices () =
   |]
 
 let create ~volume () =
-  R.set_audio_stream_buffer_size_default chunk;
   let stream = R.load_audio_stream sample_rate 16 2 in
   R.play_audio_stream stream;
   Some

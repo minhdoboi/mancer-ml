@@ -1797,6 +1797,164 @@ let spawn_vertical_slashes ~ats ~pid ~nums ~start =
         (fun at -> draw_blade_gash ~angle:(-. (Float.pi /. 2.)) ~grey:true ~at ~age)
         ats)
 
+(* Furious Souls: one ghost for every soul the caster stored, each flying from
+   the caster's portrait to the opponent's.  There is deliberately no central
+   beam: separate bowed paths, launch times and pacing make a ragged volley. *)
+type furious_flight = {
+  ff_from : spot;
+  ff_control : spot;
+  ff_to : spot;
+  ff_delay : float;
+  ff_travel : float;
+  ff_pace : float;
+  ff_phase : float;
+  ff_size : float;
+  ff_hue : float;
+}
+
+let furious_launch_window count = Float.min 1.1 (float (max 0 (count - 1)) *. 0.07)
+
+let furious_souls_duration count =
+  if count <= 0 then 0.45
+  else 0.16 +. furious_launch_window count +. 1.02 +. 0.24
+
+let furious_progress f a =
+  let raw = clamp01 (a /. f.ff_travel) in
+  (* A different power curve per ghost, plus a small mid-flight hesitation:
+     the souls do not move as one regularly spaced conveyor belt. *)
+  let rhythm =
+    sin ((raw *. 2. *. Float.pi) +. f.ff_phase) *. sin (raw *. Float.pi) *. 0.055
+  in
+  clamp01 ((raw ** f.ff_pace) +. rhythm)
+
+let furious_path f u =
+  let v = 1. -. u in
+  ( (v *. v *. f.ff_from.x) +. (2. *. v *. u *. f.ff_control.x) +. (u *. u *. f.ff_to.x),
+    (v *. v *. f.ff_from.y) +. (2. *. v *. u *. f.ff_control.y) +. (u *. u *. f.ff_to.y) )
+
+(* The tail samples earlier times on the same curve, rather than pointing along
+   a straight line, so it describes the arc the soul has actually flown. *)
+let draw_furious_flight f ~age ~fade =
+  let a = age -. f.ff_delay in
+  if a >= 0. then
+    if a <= f.ff_travel then (
+      let u = furious_progress f a in
+      let px, py = furious_path f u in
+      (* The quadratic's derivative still gives a facing direction at both
+         endpoints, where sampling a point ahead would collapse to zero. *)
+      let vx =
+        (2. *. (1. -. u) *. (f.ff_control.x -. f.ff_from.x))
+        +. (2. *. u *. (f.ff_to.x -. f.ff_control.x))
+      in
+      let vy =
+        (2. *. (1. -. u) *. (f.ff_control.y -. f.ff_from.y))
+        +. (2. *. u *. (f.ff_to.y -. f.ff_control.y))
+      in
+      let len = Float.max 0.001 (hypot vx vy) in
+      let tx = vx /. len and ty = vy /. len in
+      let ox = -.ty and oy = tx in
+      let appear = clamp01 (a /. 0.09) in
+      let al = fade *. appear in
+      let size = f.ff_size *. (0.94 +. (0.06 *. sin ((a *. 13.) +. f.ff_phase))) in
+      for s = 4 downto 1 do
+        let tail_a = a -. (float s *. 0.026) in
+        if tail_a > 0. then (
+          let tail_u = furious_progress f tail_a in
+          let sx, sy = furious_path f tail_u in
+          let tail_al = al *. (1. -. (float s /. 5.)) in
+          circle sx sy (size *. (0.72 -. (float s *. 0.1)))
+            (rgb 0.38 0.32 0.9 (tail_al *. 0.34)))
+      done;
+      circle px py (size *. 1.65) (rgb 0.38 0.08 0.68 (al *. 0.2));
+      circle px py (size *. 0.88)
+        (rgb (0.38 +. (f.ff_hue *. 0.18)) (0.48 +. (f.ff_hue *. 0.2)) 0.98 (al *. 0.72));
+      circle (px +. (tx *. size *. 0.15)) (py +. (ty *. size *. 0.15)) (size *. 0.48)
+        (rgb 0.86 0.93 1. (al *. 0.94));
+      (* Two dark eyes keep the projectiles reading as souls, not glowing shot. *)
+      if size *. 0.12 > 0.45 then (
+        let ex = px +. (tx *. size *. 0.28) in
+        let ey = py +. (ty *. size *. 0.28) in
+        circle (ex +. (ox *. size *. 0.25)) (ey +. (oy *. size *. 0.25)) (size *. 0.12)
+          (rgb 0.1 0.04 0.2 (al *. 0.9));
+        circle (ex -. (ox *. size *. 0.25)) (ey -. (oy *. size *. 0.25)) (size *. 0.12)
+          (rgb 0.1 0.04 0.2 (al *. 0.9))))
+    else if a <= f.ff_travel +. 0.22 then (
+      (* Every ghost bursts where it reaches the portrait, at its own time. *)
+      let hit = clamp01 ((a -. f.ff_travel) /. 0.22) in
+      let al = fade *. (1. -. hit) in
+      ring f.ff_to.x f.ff_to.y (4. +. (hit *. 15.)) (rgb 0.65 0.55 1. (al *. 0.65));
+      circle f.ff_to.x f.ff_to.y (3. +. (hit *. 7.)) (rgb 0.42 0.25 0.85 (al *. 0.35));
+      circle f.ff_to.x f.ff_to.y 1.8 (rgb 0.9 0.95 1. al))
+
+let spawn_furious_souls ~from_ ~to_ ~souls ~start =
+  let count = max 0 souls in
+  let duration = furious_souls_duration count in
+  let window = furious_launch_window count in
+  let density = Float.max 0.62 (sqrt (10. /. float (max 10 count))) in
+  let flights =
+    Array.init count (fun i ->
+        let tau = Float.pi *. 2. in
+        let source_angle = noise i 1 51 *. tau in
+        let source_radius = 3. +. (noise i 2 51 *. 11.) in
+        let src =
+          {
+            x = from_.x +. (cos source_angle *. source_radius);
+            y = from_.y +. (sin source_angle *. source_radius);
+          }
+        in
+        let target_angle = noise i 3 51 *. tau in
+        let target_radius = 2. +. (noise i 4 51 *. 10.) in
+        let dst =
+          {
+            x = to_.x +. (cos target_angle *. target_radius);
+            y = to_.y +. (sin target_angle *. target_radius);
+          }
+        in
+        let dx = dst.x -. src.x and dy = dst.y -. src.y in
+        let span = Float.max 1. (hypot dx dy) in
+        let ux = dx /. span and uy = dy /. span in
+        let side = if noise i 5 51 < 0.5 then -1. else 1. in
+        let bow = side *. (28. +. (noise i 6 51 *. (58. +. Float.min 80. (span *. 0.16)))) in
+        let along = (noise i 7 51 -. 0.5) *. span *. 0.3 in
+        let control_x = (src.x +. dst.x) /. 2. -. (uy *. bow *. 2.) +. (ux *. along) in
+        let control_y = (src.y +. dst.y) /. 2. +. (ux *. bow *. 2.) +. (uy *. along) in
+        (* A quadratic stays inside its control polygon.  Keeping the control
+           on the board therefore keeps even the widest portrait-to-portrait
+           arc visible instead of losing a soul beyond the left edge. *)
+        let control =
+          {
+            x = Float.max 16. (Float.min (world_w -. 16.) control_x);
+            y = Float.max 16. (Float.min (world_h -. 16.) control_y);
+          }
+        in
+        let order = if count <= 1 then 0. else float i /. float (count - 1) in
+        {
+          ff_from = src;
+          ff_control = control;
+          ff_to = dst;
+          ff_delay = 0.12 +. (window *. order) +. ((noise i 8 51 -. 0.5) *. 0.07);
+          ff_travel = 0.64 +. (noise i 9 51 *. 0.38);
+          ff_pace = 0.78 +. (noise i 10 51 *. 0.5);
+          ff_phase = noise i 11 51 *. tau;
+          ff_size = (5.8 +. (noise i 12 51 *. 2.2)) *. density;
+          ff_hue = noise i 13 51;
+        })
+  in
+  mk ~start ~duration (fun ~age ->
+      let fade = Float.min 1. ((duration -. age) /. 0.18) in
+      if fade > 0.02 then (
+        (* The portrait only gathers the host; no ray joins the portraits. *)
+        additive (fun () ->
+            let gather = clamp01 (age /. 0.18) in
+            let release = 1. -. clamp01 ((age -. 0.12) /. 0.5) in
+            circle from_.x from_.y (12. +. (gather *. 10.))
+              (rgb 0.42 0.18 0.75 (fade *. release *. 0.16));
+            circle from_.x from_.y (4. +. (gather *. 3.))
+              (rgb 0.75 0.8 1. (fade *. release *. 0.35)));
+        (* Normal alpha blending keeps the eyes dark and the overlapping souls
+           legible; additive light here would wash them into one white mass. *)
+        Array.iter (fun f -> draw_furious_flight f ~age ~fade) flights))
+
 (* Soul Reaper Damnation: a yellow rune is burned onto the creature it wounds.
    Two lozenges sit one above the other on a single vertical stroke, like a
    cross between a rune and the Bluetooth mark, and light pours off it.  Where

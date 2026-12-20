@@ -25,6 +25,7 @@ let on_start u pid = step u (fun () -> Player.apply_effects (player u pid) On_st
 let settle u = step u (fun () -> ())
 let ten = [ 10; 10; 10; 10; 10 ]
 let flagged u pid num flag = has_flag (Option.get (slot u pid num).value) flag
+let is_bridled u pid num = Common.is_bridled (Option.get (slot u pid num).value)
 
 let run_at u pid num =
   step u (fun () -> Option.iter (fun st -> Player.run_slot (player u pid) num st) (slot u pid num).value)
@@ -36,6 +37,10 @@ let cost_of u pid key =
       let cards = List.fold_left (fun cs m -> m h cs) h.phd_cards pd.desc_mods in
       match Array.find_opt (fun cd -> cd.cd_card.key = key) cards with Some cd -> cd.cd_cost | None -> acc)
     (-1) pd.init_desc.pd_houses
+
+let wolf_summon_offered u pid =
+  Game.available_commands u (player u pid)
+  |> List.exists (fun c -> c.cmd_card.key = "shaman.ghost")
 
 let souls u pid = match (player u pid).pstate.ps_data with Reaper_data x -> x | _ -> 0
 let slot_data u pid num = Option.map (fun st -> st.data) (slot u pid num).value
@@ -170,6 +175,27 @@ let wolf_starts () =
   check_string "wolf" "shaman.ghost" (Option.get (occupant u 0 4));
   check_int "atk" 2 (attack_at u 0 4)
 
+let warcry_does_not_offer_wolf_summon () =
+  let u = new_duel ~mana:ten ~special0:Battlemage.house ~special1:Shaman.house () in
+  on_start u 1;
+  play u 0 "battlemage.warcry" ~input:None ~cost:7;
+  check_string "wolf is still there" "shaman.ghost" (Option.get (occupant u 1 4));
+  check_bool "wolf is silenced" true (is_bridled u 1 4);
+  check_int "wolf survived" 9 (life_at u 1 4);
+  check_bool "no second wolf while silenced" false (wolf_summon_offered u 1);
+  kill u 1 4;
+  check_bool "a real death offers the summon" true (wolf_summon_offered u 1)
+
+let schizo_does_not_offer_wolf_summon () =
+  let u = new_duel ~mana:ten ~special0:Warp.house ~special1:Shaman.house () in
+  on_start u 1;
+  place u 0 "warp.schizo" 4;
+  check_bool "wolf is silenced" true (is_bridled u 1 4);
+  check_bool "no second wolf while silenced" false (wolf_summon_offered u 1);
+  kill u 0 4;
+  check_bool "wolf is restored" false (is_bridled u 1 4);
+  check_bool "restoring the wolf still offers no second wolf" false (wolf_summon_offered u 1)
+
 let hunger_buffs () =
   let u = new_game ~mana:ten ~special:Shaman.house () in
   on_start u 0;
@@ -187,6 +213,23 @@ let moon_heals () =
   play u 0 "shaman.moon" ~input:None ~cost:3;
   check_int "adj" 14 (life_at u 0 3);
   check_int "player" 68 (player_life u 0)
+
+let moon_also_affects_shadow () =
+  let u = new_game ~mana:ten ~special:Shaman.house () in
+  on_start u 0;
+  place u 0 "anger.werewolf" 1;
+  place u 0 "anger.werewolf" 3;
+  hit u 0 1 10;
+  hit u 0 3 10;
+  play u 0 "shaman.shadow" ~input:(Some 0) ~cost:7;
+  play u 0 "shaman.moon" ~input:None ~cost:3;
+  check_int "wolf neighbor" 14 (life_at u 0 3);
+  check_int "shadow neighbor" 14 (life_at u 0 1);
+  hit u 0 4 10;
+  check_int "wolf protection" 9 (life_at u 0 4);
+  check_int "shadow shares wolf damage" 36 (life_at u 0 0);
+  hit u 0 0 10;
+  check_int "shadow protection" 27 (life_at u 0 0)
 
 let fury_pokes () =
   let u = new_game ~mana:ten ~special:Shaman.house () in
@@ -269,8 +312,11 @@ let () =
       ( "shaman",
         [
           Alcotest.test_case "wolf start" `Quick wolf_starts;
+          Alcotest.test_case "warcry does not offer wolf summon" `Quick warcry_does_not_offer_wolf_summon;
+          Alcotest.test_case "schizo does not offer wolf summon" `Quick schizo_does_not_offer_wolf_summon;
           Alcotest.test_case "hunger" `Quick hunger_buffs;
           Alcotest.test_case "moon" `Quick moon_heals;
+          Alcotest.test_case "moon also affects shadow" `Quick moon_also_affects_shadow;
           Alcotest.test_case "fury" `Quick fury_pokes;
           Alcotest.test_case "mate" `Quick mate_cheapens;
         ] );

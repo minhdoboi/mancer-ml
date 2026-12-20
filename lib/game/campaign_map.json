@@ -697,7 +697,9 @@
       "y": 0.74,
       "after_any": [
         "catwoman",
-        "to_mountain"
+        "to_mountain",
+        "battlemage",
+        "snowblood"
       ],
       "fight": {
         "house_key": "chronomaster",
@@ -856,7 +858,7 @@
       "x": 0.68,
       "y": 0.7,
       "after": [
-        "battlemage"
+        "patou"
       ],
       "fight": {
         "house_key": "snowblood",
@@ -1059,10 +1061,8 @@
       "x": 0.82,
       "y": 0.84,
       "after_any": [
-        "snowblood",
         "soulreaper",
         "shaman",
-        "patou",
         "chronomaster"
       ],
       "fight": {
@@ -1380,11 +1380,7 @@
     },
     {
       "from": "battlemage",
-      "to": "snowblood"
-    },
-    {
-      "from": "snowblood",
-      "to": "limbo"
+      "to": "chronomaster"
     },
     {
       "from": "shadowmage",
@@ -1428,7 +1424,11 @@
     },
     {
       "from": "patou",
-      "to": "limbo"
+      "to": "snowblood"
+    },
+    {
+      "from": "snowblood",
+      "to": "chronomaster"
     },
     {
       "from": "limbo",

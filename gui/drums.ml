@@ -52,11 +52,10 @@ let envelope t =
     if t >= rise then background_level +. ((1. -. background_level) *. ((t -. rise) /. ease))
     else background_level
 
-let update ~active ~volume =
+let update ~dt ~active ~volume =
   (match !state with None when active -> state := create () | _ -> ());
   Option.iter
     (fun d ->
-      let dt = Float.min 0.1 (R.get_frame_time ()) in
       let step = dt /. ambient_time in
       d.ambient <- (if active then Float.min 1. (d.ambient +. step) else Float.max 0. (d.ambient -. step));
       (* a fresh visit starts the round from the top *)

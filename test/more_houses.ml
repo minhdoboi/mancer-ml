@@ -551,7 +551,7 @@ let cloak_adds_the_creature () =
   check_string "cloak on top" "warp.cloak" (Option.get (occupant u 0 0));
   check_int "life" (15 + life) (life_at u 0 0);
   check_int "attack" (2 + a) (attack_at u 0 0);
-  check_int "2 fire mana" 8 (mana u 0 0);
+  check_int "no fire mana bonus" 6 (mana u 0 0);
   kill u 0 0;
   check_string "restored" "anger.werewolf" (Option.get (occupant u 0 0));
   check_int "with its life" life (life_at u 0 0)
@@ -568,9 +568,9 @@ let cloak_ignores_elemental_mana_attack () =
   check_int "only the printed base" 2 (attack_at u 0 0);
   kill u 0 0;
   check_string "restored" "anger.nemesis" (Option.get (occupant u 0 0));
-  (* the Cloak's 2 fire mana is still there, so the restored elemental folds
-     its mana attack again *)
-  check_int "mana attack back" 8 (attack_at u 0 0)
+  (* Cloak gave no fire mana, so the restored elemental folds its original
+     mana attack again *)
+  check_int "mana attack back" 6 (attack_at u 0 0)
 
 (* A Cloak summoned over another Cloak must not swallow the creature under
    the inner one: killing the top Cloak restores the inner Cloak, still

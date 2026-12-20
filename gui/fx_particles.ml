@@ -532,6 +532,58 @@ let spawn_heal_haze (spots : spot array) ~start =
       let fade = Float.min 1. ((duration -. age) /. 0.2) in
       if fade > 0.02 then Array.iter (fun e -> draw_emitter e ~age ~fade) emitters)
 
+(* Unappeasable Hunger: three narrow breaths leave the wolf's muzzle at
+   slightly different times, then curl in different directions and thin away.
+   Each trail is only a few small puffs, so the result reads as separate wisps
+   of mist rather than one ribbon or a cloud filling the card. *)
+let hunger_mist_duration = 1.75
+
+let spawn_hunger_mist ~at ~start =
+  mk ~start ~duration:hunger_mist_duration (fun ~age ->
+      let fade = clamp01 ((hunger_mist_duration -. age) /. 0.25) in
+      if fade > 0.02 then (
+        let smoke = tex "smoke" in
+        let puff x y size rotation color =
+          match smoke with
+          | Some texture ->
+              let tw = float (R.Texture.width texture) and th = float (R.Texture.height texture) in
+              let side = size *. !scale in
+              let dest =
+                R.Rectangle.create (sx (x -. (size *. 0.5))) (sy (y -. (size *. 0.5))) side side
+              in
+              R.draw_texture_pro texture
+                (R.Rectangle.create 0. 0. tw th)
+                dest
+                (R.Vector2.create (side *. 0.5) (side *. 0.5))
+                rotation color
+          | None -> circle x y (size *. 0.32) color
+        in
+        let wisp ~delay ~ox ~oy ~dir ~reach ~rise ~seed =
+          for i = 0 to 6 do
+            let born = delay +. (float i *. 0.045) in
+            let life = 0.68 +. (noise seed i 31 *. 0.22) in
+            let local = age -. born in
+            if local > 0. && local < life then (
+              let q = local /. life in
+              let drift = ease_out q in
+              let curl = sin ((q *. 5.5) +. (noise seed i 32 *. 0.8)) in
+              let x =
+                at.x +. ox +. (dir *. reach *. drift) +. (curl *. (1. +. (3. *. q)))
+                +. ((noise seed i 33 -. 0.5) *. 1.5)
+              in
+              let y =
+                at.y +. oy -. (rise *. (q ** 1.45)) +. ((noise seed i 34 -. 0.5) *. 1.5)
+              in
+              let size = 3. +. (11. *. sqrt q) in
+              let alpha = 0.34 *. sin (Float.pi *. q) *. fade in
+              let rotation = ((noise seed i 35 -. 0.5) *. 50.) +. (q *. 35.) in
+              puff x y size rotation (rgb 0.82 0.88 0.94 alpha))
+          done
+        in
+        wisp ~delay:0. ~ox:14. ~oy:(-2.) ~dir:1. ~reach:46. ~rise:58. ~seed:31;
+        wisp ~delay:0.14 ~ox:11. ~oy:1. ~dir:(-1.) ~reach:30. ~rise:44. ~seed:47;
+        wisp ~delay:0.28 ~ox:15. ~oy:(-5.) ~dir:1. ~reach:28. ~rise:76. ~seed:63))
+
 module Hover = struct
   let cur : emitter option ref = ref None
   let key = ref (0., 0.)

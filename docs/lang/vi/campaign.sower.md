@@ -4,8 +4,9 @@ Fiche de langue pour le combat de campagne `sower` (chapitre *day*, débloqué
 après `emotion` ; bot `summoner`, 30 points de vie). Marrow est un semeur
 patient : boue, racines, germes. Sous la patience, un désir presque tendre —
 un arbre fruitier, un plaqueminier — et, quand il perd, l'aveu d'une
-déception, mais aussi d'une sève qui monte malgré lui. La dernière réplique,
-elle, glisse une fleur carnivore : la patience a des dents.
+déception, mais aussi d'une sève qui bout dans ses racines et d'un refuge dans
+la boue. La dernière réplique, elle, glisse une fleur carnivore : la patience a
+des dents.
 
 **Ton.** Marrow n'élève jamais la voix ; il attend, comme le marais.
 
@@ -89,13 +90,13 @@ longtemps. Va-t-il pousser, à ton avis ?*
 
 ---
 
-## 2. `win` — la sève qui monte
+## 2. `win` — la sève qui bout
 
-> Ngươi không bám rễ. Ta buồn biết bao — chẳng có cây nào cho ta. Ta cảm thấy nhựa cây đang dâng lên — và nó muốn mọc lên. Được vậy - đi tiếp đi, và cẩn thận lau sậy.
+> Ngươi không bám rễ. Ta buồn biết bao — chẳng có cây nào cho ta. Ta cảm thấy nhựa cây đang dâng lên — sôi sục trong rễ ta. Được vậy - đi tiếp đi, và cẩn thận lau sậy. Ta sẽ trốn ở đâu đó trong bùn.
 
 *Tu ne t'es pas enraciné. Comme je suis triste — pas d'arbre pour moi. Je sens
-la sève monter — et elle veut pousser. Bien — passe ton chemin, et prends garde
-aux roseaux.*
+la sève monter — elle bout dans mes racines. Bien — passe ton chemin, et prends
+garde aux roseaux. Je me cacherai quelque part dans la boue.*
 
 ### `bám rễ` — s'accrocher par les racines
 
@@ -125,17 +126,18 @@ aux roseaux.*
 - `nhựa` : sève, résine (**purement vietnamien**), le suc qui travaille dans la
   plante. `cây` : arbre (voir `cây hồng`, § 1). `dâng lên` : monter, s'élever
   (native ; `dâng` a la douceur d'une offrande).
-- L'image est celle d'une sève qui pousse toute seule : Marrow ne décide pas de
-  ce désir, il le sent monter. Le semeur est à son tour traversé par la poussée
-  qu'il impose au joueur.
+- L'image est celle d'une sève qui travaille toute seule : Marrow ne décide pas
+  de ce mouvement, il le sent monter en lui. Le semeur est à son tour traversé
+  par la poussée qu'il impose au joueur.
 
-### `nó muốn mọc lên` — elle veut pousser
+### `sôi sục trong rễ ta` — bouillir dans mes racines
 
-- `nó` : il / elle (pronom neutre). `muốn` : vouloir (native). `mọc lên` :
-  pousser, germer — voir `mọc lên` au § 1.
-- La sève a sa propre volonté ; l'écho du `message` (`xem cây gì mọc lên`) rend
-  le besoin plus inquiétant qu'attendrissant. À rapprocher de `tự mọc răng`
-  (« se pousser des dents », § 3) : la croissance comme appétit.
+- `sôi sục` : bouillir, être en ébullition (**purement vietnamien**, redoublement
+  expressif de `sôi`, « bouillir »). `rễ` : racine (native, voir `bám rễ`
+  ci-dessus) ; `ta` : je / moi (voir `Ta buồn biết bao`).
+- La sève ne se contente plus de monter : elle bout. La croissance végétale
+  devient colère souterraine, prête à éclater sous la boue — à rapprocher des
+  dents qui poussent elles aussi dans la dernière réplique (§ 3).
 
 ### `đi tiếp` — continuer sa route
 
@@ -154,6 +156,14 @@ aux roseaux.*
   phragmite.
 - Paire quasi synonymique, comme souvent dans les noms de plantes ; image
   typique du marais qui peut cacher la prochaine prise.
+
+### `Ta sẽ trốn ở đâu đó trong bùn` — je me cacherai quelque part dans la boue
+
+- `trốn` : se cacher, se dérober (**purement vietnamien** ; voir `chạy trốn`
+  chez `soulbinder`, `campaign.soulbinder.md`). `ở đâu đó` : quelque part
+  (tournure native ; voir `campaign.pigboy.md`). `bùn` : boue, voir § 1.
+- Le congédiement n'est donc pas une dispersion : Marrow reste là, dissimulé
+  dans le décor, et la menace se tait dans la boue sans endroit assignable.
 
 ---
 

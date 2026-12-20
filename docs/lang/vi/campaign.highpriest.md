@@ -8,8 +8,10 @@ C'est le dernier combat avant la fin, et le vocabulaire du sacré y est saturé.
 
 **Ton.** Solarion dit `ta` et `ngươi`. Il est double — briseur et prêtre : les
 mêmes mots (`bẻ`, `phước`) servent à frapper et à bénir. Le ton est solennel,
-presque théâtral ; le mot `kịch bản` (« scénario ») du `win` le fait basculer
-dans la méta, comme s'il commentait sa propre légende.
+presque théâtral ; `kịch bản` (« scénario ») et `bối cảnh` (« décor ») le font
+basculer dans la méta. L'irruption de `con mắt Wajet` dans le `win` déplace
+ensuite cette méta vers la quête intérieure : qui a guidé le joueur, et qui a
+le pouvoir de le valider ?
 
 ---
 
@@ -94,16 +96,19 @@ décor que tu prenais pour le monde entier, et bénir les fragments.*
 
 ---
 
-## 2. `win` — le pèlerin vu à travers
+## 2. `win` — le pèlerin devant l'œil
 
-> Ngọn núi cuối cùng cũng giữ được một khách hành hương. Ngươi đã nhìn thấu ta. Điều đó có khớp với kịch bản của ngươi không? Ta vừa bị bẻ vừa được phước - hãy leo lên, kẻ giữ đỉnh.
+> Ngọn núi cuối cùng cũng giữ được một khách hành hương. Ngươi đã nhìn thấu ta. Ta vừa bị bẻ vừa được phước. Điều đó có khớp với kịch bản của ngươi không? Bối cảnh này được dựng lên cho ai? Có lẽ ngươi đã được con mắt Wajet dẫn lối. Ẩn sau cuộc hành trình chính của ngươi, có lẽ ngươi từng hy vọng được con mắt huyền thoại ấy công nhận, nhưng chỉ ngươi mới có thể tìm ra con mắt ấy là của ai. Hãy leo lên, kẻ giữ đỉnh.
 
-*La montagne garde enfin un pèlerin. Tu as vu à travers moi. Est-ce que cela
-cadrait avec ton scénario ? Je suis à la fois brisé et béni — grimpe, gardien
-du sommet.*
+*La montagne garde enfin un pèlerin. Tu as vu à travers moi. Je suis à la fois
+brisé et béni. Est-ce que cela cadrait avec ton scénario ? Pour qui ce décor
+a-t-il été dressé ? Peut-être as-tu été guidé par l'œil de Wajet. Derrière ta
+quête principale, peut-être espérais-tu que cet œil mythique te reconnaisse
+comme digne, mais toi seul peux découvrir à qui appartient cet œil. Grimpe,
+gardien du sommet.*
 
-(`Ngọn núi`, `giữ`, `khách hành hương` et `ban phước`/`bẻ` sont expliqués au
-§ 1.)
+(`Ngọn núi`, `giữ`, `khách hành hương`, `bối cảnh`, `bẻ` et `ban phước` sont
+expliqués au § 1.)
 
 ### `cuối cùng cũng` — enfin
 
@@ -140,6 +145,62 @@ du sommet.*
   passifs se répondent : `bị` (subi, désagréable) contre `được` (reçu,
   favorable) — le couple le plus vietnamien de la langue, expliqué dans
   `campaign.lightstave.md`.
+
+### `dựng lên cho ai` — dressé pour qui
+
+- `dựng` : ériger, monter (**purement vietnamien**). `lên` : vers le haut ;
+  `cho ai` : pour qui (mots natifs).
+- La question reprend `bối cảnh`, expliqué au § 1 : le décor n'est pas seulement
+  un monde, il a été monté pour un destinataire. Solarion demande si le joueur
+  était le personnage de la scène ou le public à qui elle s'adressait.
+
+### `con mắt Wajet` — l'œil de Wajet
+
+- `con` : classificateur ; `mắt` : œil (**purement vietnamien** ; voir `qua đôi
+  mắt con sói` dans `campaign.shaman.md`). `Wajet` est un nom propre d'origine
+  égyptienne, repris du nom de la carte `highpriest.EyeofWajet`, et non un mot
+  vietnamien natif ou sino-vietnamien.
+- L'œil n'est plus seulement l'organe du voir (`nhìn thấu`, plus haut) : il
+  devient un guide et un juge. Le sacré change ainsi d'échelle — du sommet à ce
+  qui observe le pèlerin depuis sa quête.
+
+### `dẫn lối` — guider sur le chemin
+
+- `dẫn` : conduire (**sino-vietnamien `引`** ; voir `dẫn … tới` dans
+  `campaign.chronomaster.md`). `lối` : chemin, voie (**purement vietnamien** ;
+  voir `lối đi` dans `campaign.darksider.md`).
+- `được … dẫn lối` met le joueur au passif : il ne choisit pas sa route, il est
+  conduit. L'œil serait donc le metteur en scène invisible derrière le `kịch
+  bản` et le `bối cảnh`.
+
+### `Ẩn sau cuộc hành trình chính` — derrière la quête principale
+
+- `ẩn` : cacher (**sino-vietnamien `隱`**) ; `sau` : derrière (**purement
+  vietnamien**). `cuộc` : classificateur des affaires qui durent (natif).
+  `hành trình` : voyage, itinéraire (**sino-vietnamien `行程`** ; voir `Cuộc
+  hành trình đơn độc` dans `campaign.epilogue.md`). `chính` : principal
+  (**sino-vietnamien `正`**).
+- Une seconde quête se cache derrière la quête visible : non plus atteindre le
+  sommet, mais obtenir un regard qui confirme sa valeur. Le renvoi à l'épilogue
+  fait de cette attente cachée le revers de la quête solitaire.
+
+### `được … công nhận` — être validé, reconnu
+
+- `được` : passif favorable (**purement vietnamien**, voir `vừa … vừa` plus
+  haut). `công nhận` : reconnaître officiellement (**sino-vietnamien `公認`** :
+  `công` 公 (« public, impartial ») + `nhận` 認 (« connaître, admettre »)).
+  Registre soutenu.
+- La validation vient ici d'un œil extérieur et mythique. Cela prépare le
+  renversement du `lose` : `hy vọng` y devient `hão huyền`, et `Vá lại bản thân`
+  (§ 3) rend au joueur la réparation qu'il attendait de ce regard.
+
+### `chỉ ngươi mới … là của ai` — toi seul peux découvrir à qui il appartient
+
+- `chỉ … mới` : ne … que, restreint l'agent (**purement vietnamien**). `tìm ra` :
+  trouver, découvrir (natif). `của ai` : à qui (natif).
+- La dernière question déplace l'énigme : il ne s'agit plus de savoir ce que
+  l'œil dit du joueur, mais dont il est l'œil. Solarion ne donne pas l'identité ;
+  seul `ngươi` peut la découvrir, comme il a déjà pu `nhìn thấu ta`.
 
 ### `kẻ giữ đỉnh` — le gardien du sommet
 

@@ -135,7 +135,10 @@ let lightning_duration n_pts =
   let hops = max 1 (n_pts - 1) in
   (float hops *. hop_delay) +. lightning_hold
 
-let spawn_lightning ?(style = electric) points ~start =
+(* [darken] is the peak opacity of a dark-purple wash over the whole screen.
+   It fades in and out with the strike and is painted with normal blending
+   before the bolt, so the additive lightning stays bright on top of it. *)
+let spawn_lightning ?(style = electric) ?(darken = 0.) points ~start =
   let pts = Array.of_list points in
   let n = Array.length pts in
   if n < 2 then mk ~start ~duration:0. (fun ~age:_ -> ())
@@ -153,6 +156,12 @@ let spawn_lightning ?(style = electric) points ~start =
             Array.mapi
               (fun i (a, b) -> if age < float i *. hop_delay then None else Some (build rng a b))
               hops);
+        if darken > 0. then (
+          let fade_in = clamp01 (age /. 0.12) in
+          let fade_out = clamp01 ((duration -. age) /. 0.22) in
+          let alpha = darken *. fade_in *. fade_out in
+          R.draw_rectangle 0 0 (R.get_screen_width ()) (R.get_screen_height ())
+            (R.Color.create 28 10 46 (byte alpha)));
         additive (fun () ->
             Array.iteri
               (fun i s ->

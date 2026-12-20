@@ -171,13 +171,6 @@ let cloak_source =
       | Some { data = Cloaked c; _ } -> a + Option.value c.attack_sources.base ~default:0
       | _ -> a)
 
-let cloak_mana : card_effect =
- fun env ->
-  match (own_slot_of_env env).value with
-  | Some { data = Cloaked c; _ } ->
-      incr_mana_from (own_slot_of_env env) (player_of_env env) 2 [ c.card.c_card.house_index ]
-  | _ -> ()
-
 let cloak_reaction () =
   let r = Reaction.default () in
   {
@@ -327,7 +320,6 @@ let cards =
     creature ~key:"warp.cloak"
       ~attack:{ base = Some 2; sources = [ cloak_source ] }
       ~life:15 ~description:"warp.cloak.description" ~input_spec:Select_owner_creature
-      ~effects:(effects [ (Direct, cloak_mana) ])
       ~new_reaction:cloak_reaction ();
     creature ~key:"warp.schizo" ~attack:(attack 5) ~life:22 ~description:"warp.schizo.description"
       ~new_reaction:schizo_reaction ();

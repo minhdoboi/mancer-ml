@@ -80,6 +80,9 @@ let elite_slot layout player key =
     (fun n -> match layout.slot_card player n with Some k when k = key -> Some n | _ -> None)
     (layout.occupied player)
 
+let shaman_wolf_slot layout player =
+  List.find_opt (fun n -> layout.slot_card player n = Some "shaman.ghost") (layout.occupied player)
+
 (* A pulse of light on the soldier's own card, wherever it stands. *)
 let elite_flash ?(hue = Gold) layout player soldier =
   Option.map
@@ -176,7 +179,7 @@ let for_spell layout (c : command) =
   | "fear.spirit" ->
       Some
         (recipe ~duration:(lightning_duration 2) ~blocking:true (fun ~start ->
-             spawn_lightning [ source; foe_life ] ~start))
+             spawn_lightning ~darken:0.42 [ source; foe_life ] ~start))
   | "fear.fear" ->
       Option.bind c.cmd_input (fun n ->
           Option.map
@@ -386,11 +389,18 @@ let for_spell layout (c : command) =
       let center = { x = sum (fun p -> p.x) /. n; y = sum (fun p -> p.y) /. n } in
       let targets = Array.of_list (spots player @ spots other @ [ layout.life other ]) in
       Some (recipe ~duration:2.6 ~blocking:true (fun ~start -> spawn_apocalypse ~center ~targets ~start))
+  | "shaman.hunger" ->
+      (* Hunger has no clicked target.  Find the wolf itself: the generic
+         Own_target fallback would otherwise paint the effect on slot five,
+         even when the engine buffs a wolf that has moved to another slot. *)
+      Option.map
+        (fun n ->
+          recipe ~duration:hunger_mist_duration ~blocking:true (fun ~start ->
+              spawn_hunger_mist ~at:(layout.slot_center player n) ~start))
+        (shaman_wolf_slot layout player)
   | "shaman.moon" ->
       (* only the ghost wolf and its two neighbours glow *)
-      let wolf =
-        List.find_opt (fun n -> layout.slot_card player n = Some "shaman.ghost") (layout.occupied player)
-      in
+      let wolf = shaman_wolf_slot layout player in
       let own =
         match wolf with
         | None -> slots_of player layout.slot_center
@@ -651,6 +661,13 @@ let for_spell layout (c : command) =
       Some
         (recipe ~duration:blood_cut_duration ~blocking:true (fun ~start ->
              spawn_blood_cut ~own_life:(layout.life player) ~start))
+  | "reaper.furious" ->
+      (* The layout reads [last_frame] on [Ev_spell_played], before [furious]
+         clears [Reaper_data].  One flight is made for each of those souls. *)
+      let souls = layout.soul_count player in
+      Some
+        (recipe ~duration:(furious_souls_duration souls) ~blocking:true (fun ~start ->
+             spawn_furious_souls ~from_:(layout.life player) ~to_:foe_life ~souls ~start))
   | "reaper.damnation" ->
       (* a yellow rune is burned onto the creature the spell wounds; unlike the
          Snowblood blade marks it does not sweep, the sign just appears there *)
@@ -1127,6 +1144,7 @@ let demo_names =
     "inferno";
     "missile";
     "heal";
+    "hunger";
     "faerie";
     "rain";
     "madden";
@@ -1134,6 +1152,7 @@ let demo_names =
     "warcry";
     "bats";
     "harvest";
+    "furious";
     "phosphor";
     "victory";
     "blackmass";
@@ -1268,6 +1287,7 @@ let spawn_demo layout name =
            ~start:now)
   | "missile" -> go (spawn_missiles ~pid:opponent ~bases:(slots_of opponent layout.slot_floor) ~start:now)
   | "heal" -> go (spawn_heal_motes [ own.(2); own_life ] ~start:now)
+  | "hunger" -> go (spawn_hunger_mist ~at:own.(1) ~start:now)
   | "faerie" -> go (spawn_row_particles faerie_fire foe ~start:now)
   | "rain" -> go (spawn_acid_rain (Array.append own foe) ~start:now)
   | "madden" ->
@@ -1282,6 +1302,7 @@ let spawn_demo layout name =
   | "warcry" -> go (spawn_warcry ~source:own_life ~foe ~foe_life ~foe_pid:opponent ~start:now)
   | "bats" -> go (spawn_bats ~from_:own.(1) ~to_:own.(4) ~start:now)
   | "harvest" -> go (spawn_harvest ~from_:foe.(2) ~to_:own_life ~souls:3 ~start:now)
+  | "furious" -> go (spawn_furious_souls ~from_:own_life ~to_:foe_life ~souls:8 ~start:now)
   | "phosphor" -> go (spawn_phosphor ~from_:own.(3) ~targets:foe ~start:now ())
   | "victory" -> victory layout ~winner:(Some owner) ~you:true ~start:now
   | "blackmass" -> go (spawn_black_mass ~source:own.(2) ~target:foe.(0) ~w:500. ~h:100. ~start:now)

@@ -22,11 +22,10 @@ let create () =
         Some { music; fade = 0. })
       else None
 
-let update ~active ~volume =
+let update ~dt ~active ~volume =
   (match !state with None when active -> state := create () | _ -> ());
   Option.iter
     (fun r ->
-      let dt = Float.min 0.1 (R.get_frame_time ()) in
       let target = if active then 1. else 0. in
       let step = dt /. fade_time in
       r.fade <-

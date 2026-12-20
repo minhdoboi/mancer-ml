@@ -21,9 +21,13 @@ working directory is elsewhere.
 ## CI (recommended)
 
 `.github/workflows/package.yml` runs `scripts/package.sh` on `ubuntu-22.04`,
-`macos-15` (arm64), `macos-15-intel` (x64) and `windows-latest`, and uploads
+`macos-26` (arm64), `macos-26-intel` (x64) and `windows-latest`, and uploads
 each zip as an artifact. Push a `v*` tag, or run the workflow by hand, to
-build; a tag also attaches the zips to a GitHub Release.
+build; a tag also attaches the zips to a GitHub Release. Pushing or
+force-updating the `dev` tag builds only `linux-x64` and creates or updates the
+rolling `dev` prerelease with `mancer-snapshot-dev-linux-x64.zip`. Pushes to
+`develop` do not build or publish a package. Development pushes do not deploy
+Pages, which remains restricted to `master`.
 
 The Linux job builds on glibc 2.35 and fails if the binary needs a newer
 one. A binary only runs on systems at least as new as the glibc it was built

@@ -22,6 +22,9 @@ type layout = {
   slot_floor : player_id -> int -> spot;
   flame_base : player_id -> int -> spot;
   life : player_id -> spot;
+  (* Snapshot of the Soul Reaper's stored souls.  Spell effects read this when
+     [Ev_spell_played] arrives, before the card's direct effect spends them. *)
+  soul_count : player_id -> int;
   house : player_id -> int -> spot;
   occupied : player_id -> int list;
   scarecrow : player_id -> int option;
@@ -39,9 +42,10 @@ let scale = ref 1.
 let off_x = ref 0.
 let off_y = ref 0.
 
-(* The board world is Scala's 832 wide; an effect that pours in from off the
-   board needs to know where the frame ends. *)
+(* Board world coordinates; an effect that pours in from off the board or bows
+   around a portrait needs to know where the frame ends. *)
 let world_w = 832.
+let world_h = 768.
 
 let set_transform ~scale:s ~off_x:ox ~off_y:oy =
   scale := s;

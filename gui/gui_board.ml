@@ -636,6 +636,10 @@ let fx_layout ui : Fx.layout =
         let r = slot_rect ui pid n in
         { x = r.x +. (r.w /. 2.); y = r.y +. r.h -. 38. });
     life = (fun pid -> { x = 8. +. (portrait_size /. 2.); y = oy ui (row_y pid) +. (portrait_size /. 2.) });
+    (* [Ev_spell_played] is emitted before the direct effect, so this is still
+       the pre-cast count when Furious Souls asks for its volley. *)
+    soul_count =
+      (fun pid -> match ui.last_frame.players.(pid).ps_data with Reaper_data n -> max 0 n | _ -> 0);
     house;
     slot_house =
       (fun pid n ->
@@ -1723,7 +1727,10 @@ let draw_player_bar ui pid =
   | Reaper_data n -> badge (Printf.sprintf "%d soul%s" n (if n = 1 then "" else "s"))
   | Shadowcaster_data n -> badge (Printf.sprintf "Dark %d" n)
   | Shadowmage_data d when d.eclipse_shield > 0 -> badge (Printf.sprintf "eclipse %d" d.eclipse_shield)
-  | Wolf_data d when d.wo_protection > 0 -> badge (Printf.sprintf "wolf armor %d" d.wo_protection)
+  | Wolf_data d when d.wo_protection > 0 ->
+      badge (Printf.sprintf "wolf armor %d" d.wo_protection);
+      if List.exists (fun n -> Option.is_some p.ps_slots.(n)) d.wo_shadows then
+        badge (Printf.sprintf "wolf shadow armor %d" d.wo_protection)
   | Wind_state w when w.vortex -> badge "vortex x1.5"
   (* BeastLord: the cards the player has revealed (played), shown as long as
      the class carries them, zero included. *)

@@ -60,7 +60,6 @@ let looks =
     ("seasons.SolarWave.name", look Rays All_slots 1. 0.8 0.3 ());
     ("seasons.EternalSummer.name", look Rays Own_slots 1. 0.7 0.25 ~power:1.2 ());
     ("seasons.TheGreatAurora.name", look Rays All_slots 0.4 1. 0.75 ~power:1.2 ());
-    ("reaper.furious", look Strike Foe_slots 0.7 0.15 0.9 ());
     ("reaper.onslaught", look Shadow Foe_slots 0.4 0.1 0.65 ());
     ("reaper.sentence", look Shadow All_slots 0.35 0.08 0.55 ~power:1.2 ());
     ("reaper.rage", look Shadow Target 1. 0.7 0.12 ());
@@ -69,7 +68,6 @@ let looks =
     ("reaper.passage", look Rise Target 0.35 0.9 0.55 ());
     ("sower.devouring", look Shadow Own_slots 0.3 0.55 0.2 ());
     ("sower.pollination", look Rise Target 0.85 0.9 0.35 ());
-    ("shaman.hunger", look Rise Own_target 0.9 0.25 0.15 ());
     ("elementalist.freeze", look Ice Own_life 0.7 0.9 1. ());
     ("elementalist.incineration", look Fireburst All_slots 1. 0.28 0.02 ());
     ("highpriest.Simoom", look Swirl Foe_slots 0.9 0.7 0.35 ());
@@ -121,8 +119,9 @@ let custom =
     "limbo.redemption";
     "powermancer.equilibrium";
     "sower.tangling";
-    (* Damnation burns a yellow rune onto the creature it wounds: the card has
-       no generic style of its own, so the GUI draws the sign itself. *)
+    (* Furious Souls throws one arc per stored soul at the opposing portrait;
+       Damnation burns a yellow rune onto the creature it wounds. *)
+    "reaper.furious";
     "reaper.damnation";
     "anger.apocalypse";
     "NuclearMissile";
@@ -130,6 +129,8 @@ let custom =
     "powermancer.bargain";
     "dreamweaver.aurora";
     "shaman.fury";
+    (* no clicked target: the bespoke case locates the wolf, wherever it moved *)
+    "shaman.hunger";
     "rogue.trap";
     "tinker.scatter";
     "shaman.moon";

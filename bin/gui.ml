@@ -269,6 +269,8 @@ let () =
      double scale and no click lands (raylib #5059/#5186, r/raylib 1m0b66a).
      On a 1x display it is a no-op. *)
   let flags =
+    (* Ambience has its own refill worker (gui/ambience.ml), so vsync may block
+       presentation without starving music or procedural audio streams. *)
     R.ConfigFlags.(window_resizable + window_undecorated + window_highdpi + msaa_4x_hint + vsync_hint)
   in
   let flags = match mode with Check _ -> R.ConfigFlags.( flags + window_hidden ) | Play _ -> flags in
@@ -313,6 +315,7 @@ let () =
       let bad = check_report ~missing:!missing ~text_ok:!text_ok ~window:`none ~fonts:`none ~game:`none in
       exit (if bad then 1 else 0)
   | _ -> ());
+  let ambience = Ambience.start () in
   let screen = ref (Lobby (new_lobby ())) in
   (* The whole session's clock: from launch, across the lobby and every board,
      so it reads the same wherever the player is. *)
@@ -425,28 +428,13 @@ let () =
     | Lobby l -> ambient_on := l.gs.ambient_enabled
     | Game ui -> ( match ui.settings with Some gs -> ambient_on := gs.ambient_enabled | None -> ())
     | _ -> ());
-    let wind_board = match !screen with Game ui -> (backdrop_house ui).h_key = "wind" | _ -> false in
-    Ocean.update
-      ~active:(match !screen with Lobby _ -> !ambient_on | Game _ -> !ambient_on && wind_board | _ -> false)
-      ~wind:wind_board ~volume:ambient_level;
-    let quake_board =
-      match !screen with Game ui -> (backdrop_house ui).h_key = "elementalist" | _ -> false
+    let lobby, house =
+      match !screen with
+      | Lobby _ -> (true, "")
+      | Game ui -> (false, (backdrop_house ui).h_key)
+      | _ -> (false, "")
     in
-    Rumble.update ~active:(!ambient_on && quake_board) ~volume:ambient_level;
-    let limbo_board = match !screen with Game ui -> (backdrop_house ui).h_key = "limbo" | _ -> false in
-    Choir.update ~active:(!ambient_on && limbo_board) ~volume:ambient_level;
-    let drums_board =
-      match !screen with Game ui -> (backdrop_house ui).h_key = "spiritshaman" | _ -> false
-    in
-    Drums.update ~active:(!ambient_on && drums_board) ~volume:ambient_level;
-    let howl_board =
-      match !screen with Game ui -> (backdrop_house ui).h_key = "shaman" | _ -> false
-    in
-    Howl.update ~active:(!ambient_on && howl_board) ~volume:ambient_level;
-    let magnet_board =
-      match !screen with Game ui -> (backdrop_house ui).h_key = "kinetician" | _ -> false
-    in
-    Magnet.update ~active:(!ambient_on && magnet_board) ~volume:ambient_level;
+    Ambience.publish ambience ~enabled:!ambient_on ~lobby ~house;
     fit_frame ();
     Fx.set_transform ~scale:!scale ~off_x:!off_x ~off_y:!off_y;
     pending := None;
@@ -734,15 +722,10 @@ let () =
     Option.iter (fun f -> f ()) !pending
   done;
   (match !screen with Game ui -> settle ui | _ -> ());
+  Ambience.stop ambience;
   Hashtbl.iter (fun _ s -> Option.iter R.unload_sound s) sounds;
-  Ocean.unload ();
   Scream.unload ();
   Warcry.unload ();
-  Rumble.unload ();
-  Choir.unload ();
-  Drums.unload ();
-  Howl.unload ();
-  Magnet.unload ();
   Gui_voice.unload ();
   Fx.unload ();
   R.close_audio_device ();

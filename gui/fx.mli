@@ -17,6 +17,7 @@ type layout = {
   slot_floor : player_id -> int -> spot;
   flame_base : player_id -> int -> spot;
   life : player_id -> spot;
+  soul_count : player_id -> int;
   house : player_id -> int -> spot;
   occupied : player_id -> int list;
   scarecrow : player_id -> int option;

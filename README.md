@@ -329,9 +329,8 @@ A rules change shows up as an expect diff: review it, then `dune promote`.
 * The custom house design comes from the spectromancer suggestions forum.
 * Migration was done with multiple models Opus,Sonnet,Grok. The art was mostly
 generated with Grok Imagine. At the end to avoid spending too much money,
-I used more Deepseek, Minimax, Flux or Meta Muse Image, depending on the tasks.
-A simple dev setup can be pi harness for code with Deepseek or GLM, with a green provider
-like greenpt via a router like edenai for example.
+I used more Mistral, Deepseek, Minimax, Flux or Meta Muse Image, depending on the tasks.
+A simple dev setup can be pi harness for code with Deepseek (via edenai greenpt) or Mistral
 I use opencode to work with images with Flux (bfl or via fal for example).
 * Vietnamese voices are generated with ZeroTTS from ZeroWeight ai.
-* Some sounds are generated with Elevenlabs ai.
+* Some sounds are generated with Elevenlabs ai via fal.

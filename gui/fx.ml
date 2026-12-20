@@ -15,6 +15,7 @@ type layout = Fx_core.layout = {
   slot_floor : Mancer.Sp.player_id -> int -> spot;
   flame_base : Mancer.Sp.player_id -> int -> spot;
   life : Mancer.Sp.player_id -> spot;
+  soul_count : Mancer.Sp.player_id -> int;
   house : Mancer.Sp.player_id -> int -> spot;
   occupied : Mancer.Sp.player_id -> int list;
   scarecrow : Mancer.Sp.player_id -> int option;
