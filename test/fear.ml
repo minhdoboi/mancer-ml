@@ -117,6 +117,14 @@ let ghost_invasion_hits_board () =
   check_int "boar 26 - 9" 17 (life_at u 1 1);
   check_int "second boar 26 - 9" 17 (life_at u 1 3)
 
+let ghost_invasion_stag_protects_before_dying () =
+  let u = new_game ~mana:[ 4; 4; 10; 4 ] ~house:Fear.house () in
+  place u 1 "sadness.stag" 1;
+  hit u 1 1 15;
+  play u 0 "fear.invasion" ~input:None ~cost:8;
+  check_int "the dying stag still halves player damage" (60 - 5) (player_life u 1);
+  check_bool "the stag dies to the invasion" true (is_empty u 1 1)
+
 let dark_clouds_sweep () =
   let u = new_game ~house:Fear.house () in
   place u 0 "fear.clouds" 0;
@@ -211,6 +219,7 @@ let () =
           Alcotest.test_case "mimic rolls on summon" `Quick mimic_summon_rolls_stats;
           Alcotest.test_case "mimic destroyed" `Quick mimic_does_not_rebirth_when_destroyed;
           Alcotest.test_case "ghost invasion" `Quick ghost_invasion_hits_board;
+          Alcotest.test_case "ghost invasion and dying stag" `Quick ghost_invasion_stag_protects_before_dying;
           Alcotest.test_case "dark clouds" `Quick dark_clouds_sweep;
           Alcotest.test_case "fear of fear" `Quick fear_of_fear_destroys;
           Alcotest.test_case "medusa" `Quick medusa_power_and_growth;

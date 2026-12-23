@@ -199,6 +199,17 @@ let martyr_absorbs_wave () =
   check_int "martyr" 2 (life_at u 0 0);
   check_int "werewolf" 16 (life_at u 0 1)
 
+let martyr_absorbs_scorching_voice () =
+  let u = new_game ~mana:ten ~special:Quantumancer.house () in
+  place u 0 "joy.kitsune" 0;
+  place u 0 "quantumancer.martyr" 1;
+  place u 0 "joy.kitsune" 2;
+  step u (fun () -> Slot.update (slot u 0 2) (fun st -> { st with life = 10 }));
+  play u 1 "anger.inferno" ~input:(Some 1) ~cost:9;
+  check_int "first kitsune" 13 (life_at u 0 0);
+  check_bool "martyr died" true (is_empty u 0 1);
+  check_int "second kitsune survives" 10 (life_at u 0 2)
+
 let martyr_ignores_player_damage () =
   let u = new_game ~mana:ten ~special:Quantumancer.house () in
   play u 0 "quantumancer.martyr" ~input:(Some 0) ~cost:4;
@@ -610,6 +621,7 @@ let () =
           Alcotest.test_case "dimension hit" `Quick dimension_mirrors_hits;
           Alcotest.test_case "dimension empty" `Quick dimension_empty_is_once;
           Alcotest.test_case "martyr" `Quick martyr_absorbs_wave;
+          Alcotest.test_case "martyr scorching voice" `Quick martyr_absorbs_scorching_voice;
           Alcotest.test_case "martyr player" `Quick martyr_ignores_player_damage;
           Alcotest.test_case "martyr mods" `Quick martyr_skips_owner_mods;
           Alcotest.test_case "phosphor" `Quick phosphor_retaliates_combat;

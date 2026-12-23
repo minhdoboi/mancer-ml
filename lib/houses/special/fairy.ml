@@ -86,7 +86,9 @@ let rusalka_reaction () =
           | Some d -> (
               match (d.context.ctx_card, !rusalka_ref) with
               | Some c, Some r when c.id = r.id ->
-                  Player.add_desc_mod dead.d_player (destroyed_mod dead.d_slot.card.c_card)
+                  let card = dead.d_slot.card.c_card in
+                  dead.d_player.pstate.ps_destroyed_cards <- card.id :: dead.d_player.pstate.ps_destroyed_cards;
+                  Player.add_desc_mod dead.d_player (destroyed_mod card)
               | _ -> ())
           | None -> ());
   }

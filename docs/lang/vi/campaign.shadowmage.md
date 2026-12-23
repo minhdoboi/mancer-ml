@@ -1,7 +1,8 @@
 # Umbral, **Thầy bóng** — `campaign.shadowmage`
 
 Fiche de langue pour le combat de campagne `shadowmage` (chapitre *night*,
-débloqué après le choix `stay_land` — « Đi tiếp ngoài đất » — de la rencontre
+débloqué après la narration `dark_land` (`campaign.dark_land.md`), elle-même
+ouverte par le choix `stay_land` — « Đi tiếp ngoài đất » — de la rencontre
 avec Nim, `catboy` ; bot `oracle` ; **vie pleine, 60 points de vie** — le nœud
 ne fixe aucune valeur ; nœud non passable). Umbral est un **collectionneur
 d'ombres** : la sienne, et surtout celle des autres. Il ne menace pas le corps

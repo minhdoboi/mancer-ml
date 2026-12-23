@@ -18,7 +18,10 @@ type fight = {
 }
 type choice = { id : string }
 type meeting = {
-  portrait_id : string;
+  portrait_id : string option;
+  image : string option;
+      (** a campaign scene shown instead of a portrait, looked up by
+          {!Assets.campaign}; exactly one of [portrait_id] and [image] is set *)
   choices : choice list;
   intro : bool;
       (** when true, the map dialog first shows [campaign.<id>.intro] as a
@@ -171,8 +174,14 @@ let parse_node j =
     }
   in
   let meeting_of j =
+    let portrait_id = j |> member "portrait_id" |> to_string_option in
+    let image = j |> member "image" |> to_string_option in
+    (match (portrait_id, image) with
+    | Some _, None | None, Some _ -> ()
+    | _ -> failwith "campaign_map.json: a meeting needs exactly one of portrait_id or image");
     {
-      portrait_id = j |> member "portrait_id" |> to_string;
+      portrait_id;
+      image;
       choices = (match member "choices" j with `Null -> [] | _ -> List.map choice (strings "choices" j));
       intro = (match member "intro" j with `Bool b -> b | _ -> false);
       outro = (match member "outro" j with `Bool b -> b | _ -> false);

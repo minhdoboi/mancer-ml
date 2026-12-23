@@ -28,7 +28,10 @@ type choice = { id : string }
 (** Optional map-fork buttons on a meeting. [id] is stored in campaign progress. *)
 
 type meeting = {
-  portrait_id : string;
+  portrait_id : string option;
+  image : string option;
+      (** picture for an image-only narration ([campaign/<name>.jpg|png]). Exactly one of [portrait_id]
+          and [image] is set. *)
   choices : choice list;
   intro : bool;
       (** the meeting opens with a narration ([campaign.<id>.intro]) shown before the portrait card *)

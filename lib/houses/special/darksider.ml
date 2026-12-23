@@ -99,7 +99,11 @@ let horror : card_effect =
   let slot = own_slot_of_env env in
   match (Slot.opposite slot).value with
   | None -> ()
-  | Some st -> Player.add_desc_mod (other_of_env env) (destroyed_mod st.card.c_card)
+  | Some st ->
+      let card = st.card.c_card in
+      let opp = other_of_env env in
+      opp.pstate.ps_destroyed_cards <- card.id :: opp.pstate.ps_destroyed_cards;
+      Player.add_desc_mod opp (destroyed_mod card)
 
 let lake_add lake_slot cmd_card =
   let m = destroyed_mod cmd_card in

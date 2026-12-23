@@ -660,7 +660,7 @@ let draw_campaign (camp : campaign_ui) =
                                 {
                                   title = Assets.text ("campaign." ^ n.id ^ ".name");
                                   body = Assets.text key;
-                                  portrait = Some m.portrait_id;
+                                  portrait = m.portrait_id;
                                   voice = Some key;
                                   button = Assets.text "campaign.continue";
                                   ack = finish;
@@ -706,12 +706,13 @@ let draw_campaign (camp : campaign_ui) =
                             if n.id = "innkeeper" && c.id = "accept" then innkeeper_rest () else finish c ))
                       cs
               in
-              parchment_card
+              parchment_card ?image:m.image
                 ~voice_key:("campaign." ^ n.id ^ ".message")
                 ~portrait_size:(112. *. m.portrait_scale)
                 ~title:(Assets.text ("campaign." ^ n.id ^ ".name"))
-                ~portrait:(Some m.portrait_id)
-                ~subtitle:(Assets.text ("campaign." ^ n.id ^ ".name"))
+                ~portrait:m.portrait_id
+                ~subtitle:
+                  (if Option.is_some m.portrait_id then Assets.text ("campaign." ^ n.id ^ ".name") else "")
                 ~message:(Assets.text ("campaign." ^ n.id ^ ".message"))
                 choices)
       | Camp_scene s ->

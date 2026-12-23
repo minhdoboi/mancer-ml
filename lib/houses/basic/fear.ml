@@ -96,8 +96,10 @@ let cards =
       ();
     creature ~key:"fear.mimic" ~attack:(attack 7) ~life:17 ~description:"fear.mimic.description"
       ~roll:mimic_roll ~new_reaction:mimic_reaction ();
+    (* Both hits come from the same spell: resolve the player hit while its
+       protection creatures are still present, even if the board hit kills them. *)
     spell ~key:"fear.invasion" ~description:"fear.invasion.description"
-      ~effects:(effects [ (Direct, damage_creatures ~is_spell:true 9); (Direct, damage ~is_spell:true 9) ])
+      ~effects:(effects [ (Direct, damage ~is_spell:true 9); (Direct, damage_creatures ~is_spell:true 9) ])
       ();
     creature ~key:"fear.clouds" ~attack:(attack 4) ~life:20 ~description:"fear.clouds.description"
       ~run_attack:multi_run_attack ();

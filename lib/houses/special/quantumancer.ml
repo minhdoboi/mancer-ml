@@ -258,18 +258,70 @@ let sealing_reaction () =
         List.iter (fun (_, m) -> Player.remove_desc_mod (other_player owner) m) (sealed_cards me));
   }
 
-let wrap_protect (p : player_update) =
+(* While an opponent's spell is resolving, keep its hits instead of damaging
+   the Martyr immediately.  Otherwise a Martyr in the middle of the board can
+   die on its own hit and stop protecting the creatures after it. *)
+type martyr_spell = { mutable target_id : int option; mutable hits : damage list }
+
+let begin_martyr_spell pending c =
+  if c.cmd_card.is_spell && Option.is_none !pending then (
+    pending := Some { target_id = None; hits = [] };
+    true)
+  else false
+
+let finish_martyr_spell p pending =
+  match !pending with
+  | None -> ()
+  | Some spell ->
+      (* Clear the active spell before applying the hits: these hits are
+         already redirected and must not be captured a second time. *)
+      pending := None;
+      (match spell.target_id with
+       | None -> ()
+       | Some id ->
+           Option.iter
+             (fun me ->
+               List.iter
+                 (fun d ->
+                   let prev = match me.value with Some st -> st.data | None -> No_data in
+                   Slot.set_data me (Custom "martyr-absorb");
+                   Fun.protect
+                     ~finally:(fun () -> Slot.set_data me prev)
+                     (fun () -> Slot.damage_slot me d))
+                 (List.rev spell.hits))
+             (Slots.find_slot_id p.slots_update id))
+
+let wrap_protect (p : player_update) pending =
   Array.iter
     (fun (slot : slot_update) ->
       let old = slot.protect_hook in
       slot.protect_hook <-
         (fun d ->
           let d = old d in
-          Slots.foldl p.slots_update d (fun acc s ->
-              match s.value with
-              | Some st ->
-                  st.reaction.on_protect { de_damage = acc; de_target = Some slot.num; de_player = p }
-              | None -> acc)))
+          match !pending with
+          | Some spell when d.is_spell && d.context.ctx_player <> p.pid && d.amount > 0 ->
+              Slots.foldl p.slots_update d (fun acc s ->
+                  match s.value with
+                  | Some st when st.card.c_card.key = "quantumancer.martyr" ->
+                      if acc.amount <= 0 then acc
+                      else
+                        let selected =
+                          match spell.target_id with None -> true | Some id -> id = st.slot_id
+                        in
+                        if selected then (
+                          spell.target_id <- Some st.slot_id;
+                          spell.hits <- acc :: spell.hits;
+                          { acc with amount = 0 })
+                        else acc
+                  | Some st ->
+                      st.reaction.on_protect { de_damage = acc; de_target = Some slot.num; de_player = p }
+                  | None -> acc)
+          | _ ->
+              Slots.foldl p.slots_update d (fun acc s ->
+                  match s.value with
+                  | Some st ->
+                      st.reaction.on_protect { de_damage = acc; de_target = Some slot.num; de_player = p }
+                  | None -> acc)))
     p.slots_update.slot_updates
 
 let quantum_listener () =
@@ -277,7 +329,8 @@ let quantum_listener () =
     default_listener with
     hl_init =
       (fun p ->
-        wrap_protect p;
+        let pending = ref None in
+        wrap_protect p pending;
         let old = p.submit_command_hook in
         p.submit_command_hook <-
           (fun c ->
@@ -288,7 +341,12 @@ let quantum_listener () =
         let old_opp = op.submit_command_hook in
         op.submit_command_hook <-
           (fun c ->
-            let r = old_opp c in
+            let owned = begin_martyr_spell pending c in
+            let r =
+              Fun.protect
+                ~finally:(fun () -> if owned then finish_martyr_spell p pending)
+                (fun () -> old_opp c)
+            in
             record_opponent_spell p c;
             if
               Array.exists

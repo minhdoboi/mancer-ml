@@ -411,7 +411,7 @@
       ],
       "fight": {
         "house_key": "elitesoldiers",
-        "bot_id": "strategist",
+        "bot_id": "oracle",
         "portrait_id": "elitesoldiers",
         "life": 40
       }
@@ -872,7 +872,7 @@
       "x": 0.49,
       "y": 0.24,
       "after": [
-        "stay_land"
+        "dark_land"
       ],
       "fight": {
         "house_key": "shadowmage",
@@ -1053,6 +1053,18 @@
           "bring_city",
           "stay_land"
         ]
+      }
+    },
+    {
+      "id": "dark_land",
+      "chapter": "night",
+      "x": 0.37,
+      "y": 0.26,
+      "after": [
+        "stay_land"
+      ],
+      "meeting": {
+        "image": "dark_land"
       }
     },
     {
@@ -1347,8 +1359,12 @@
     },
     {
       "from": "catboy",
-      "to": "shadowmage",
+      "to": "dark_land",
       "via": "stay_land"
+    },
+    {
+      "from": "dark_land",
+      "to": "shadowmage"
     },
     {
       "from": "night_start",

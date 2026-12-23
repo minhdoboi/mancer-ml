@@ -8,6 +8,9 @@ let sorted xs = List.sort String.compare xs
 let available done_ = sorted (Campaign.available done_)
 let has done_ id = List.mem id (Campaign.available done_)
 let has_not done_ id = not (has done_ id)
+let meeting_portrait id =
+  Option.bind (Campaign.node id).meeting (fun (m : Campaign.meeting) -> m.portrait_id)
+
 let open_at_start () = Alcotest.check ss "start" [ "porter" ] (available [])
 
 let duckwoman_fork () =
@@ -40,9 +43,7 @@ let duckwoman_fork () =
   check_bool "smith opens dudes" true
     (has [ "meteomancer"; "emotion"; "sower"; "otter"; "blacksmith" ] "dudes");
   check_bool "farmer not a fight" true (not (Campaign.is_fight (Campaign.node "farmer")));
-  Alcotest.(check (option string))
-    "farmer portrait" (Some "farmer")
-    (Option.map (fun m -> m.Campaign.portrait_id) (Campaign.node "farmer").meeting);
+  Alcotest.(check (option string)) "farmer portrait" (Some "farmer") (meeting_portrait "farmer");
   check_bool "duckwoman not a fight" true (not (Campaign.is_fight (Campaign.node "duckwoman")));
   Alcotest.check ss "duckwoman choices"
     [ Campaign.go_city; Campaign.avoid_city ]
@@ -176,9 +177,7 @@ let innkeeper_node () =
   check_bool "not a fight" true (not (Campaign.is_fight n));
   check_bool "day chapter" true (n.chapter = Campaign.Day);
   check_bool "registered npc" true (List.mem "innkeeper" Campaign.npcs);
-  Alcotest.(check (option string))
-    "portrait" (Some "innkeeper")
-    (Option.map (fun (m : Campaign.meeting) -> m.portrait_id) n.meeting);
+  Alcotest.(check (option string)) "portrait" (Some "innkeeper") (meeting_portrait "innkeeper");
   Alcotest.check ss "choices" [ "accept"; "pass" ]
     (match n.meeting with
     | Some m -> List.map (fun (c : Campaign.choice) -> c.id) m.choices
@@ -223,9 +222,7 @@ let pigboy_node () =
   check_bool "not a fight" true (not (Campaign.is_fight n));
   check_bool "day chapter" true (n.chapter = Campaign.Day);
   check_bool "registered npc" true (List.mem "pigboy" Campaign.npcs);
-  Alcotest.(check (option string))
-    "portrait" (Some "pigboy")
-    (Option.map (fun (m : Campaign.meeting) -> m.portrait_id) n.meeting);
+  Alcotest.(check (option string)) "portrait" (Some "pigboy") (meeting_portrait "pigboy");
   check_bool "between seasons and trappers" true
     (has [ "meteomancer"; "seasons" ] "pigboy");
   check_bool "trappers wait for the boy" true
@@ -238,9 +235,7 @@ let fairy_sage_node () =
   check_bool "not a fight" true (not (Campaign.is_fight n));
   check_bool "day chapter" true (n.chapter = Campaign.Day);
   check_bool "registered npc" true (List.mem "fairy_sage" Campaign.npcs);
-  Alcotest.(check (option string))
-    "portrait" (Some "fairy_sage")
-    (Option.map (fun (m : Campaign.meeting) -> m.portrait_id) n.meeting);
+  Alcotest.(check (option string)) "portrait" (Some "fairy_sage") (meeting_portrait "fairy_sage");
   check_bool "has an intro" true (match n.meeting with Some m -> m.intro | None -> false);
   check_bool "has an outro" true (match n.meeting with Some m -> m.outro | None -> false);
   Alcotest.(check (option string))
@@ -260,9 +255,7 @@ let pug_node () =
   check_bool "not a fight" true (not (Campaign.is_fight n));
   check_bool "day chapter" true (n.chapter = Campaign.Day);
   check_bool "registered npc" true (List.mem "pug" Campaign.npcs);
-  Alcotest.(check (option string))
-    "portrait" (Some "pug")
-    (Option.map (fun (m : Campaign.meeting) -> m.portrait_id) n.meeting);
+  Alcotest.(check (option string)) "portrait" (Some "pug") (meeting_portrait "pug");
   let after =
     [
       "entomologist"; "duckwoman"; Campaign.avoid_city; "disciples"; "farmer"; "junk"; "beaver";
@@ -350,8 +343,27 @@ let rogue_path () =
   check_bool "chronomaster" true (has (done_ @ [ "fishman"; "tinker"; "battlemage" ]) "chronomaster");
   check_bool "limbo" true (has (done_ @ [ "fishman"; "tinker"; "battlemage"; "chronomaster" ]) "limbo")
 
+let dark_land_node () =
+  let n = Campaign.node "dark_land" in
+  let m = match n.meeting with Some m -> m | None -> assert false in
+  check_bool "not a fight" true (not (Campaign.is_fight n));
+  check_bool "night chapter" true (n.chapter = Campaign.Night);
+  Alcotest.(check (option string)) "no portrait" None m.portrait_id;
+  Alcotest.(check (option string)) "scene" (Some "dark_land") m.image;
+  check_bool "no choices" true (m.choices = []);
+  let chosen = [ "wind"; "faerie_druid"; "soulbinder"; "catboy"; Campaign.stay_land ] in
+  check_bool "after staying in the land" true (has chosen "dark_land");
+  check_bool "shadowmage waits for the scene" true (has_not chosen "shadowmage");
+  check_bool "shadowmage after the scene" true (has (chosen @ [ "dark_land" ]) "shadowmage");
+  if Option.is_some (Assets.campaign "map") then
+    match Assets.campaign "dark_land" with
+    | Some _ -> ()
+    | None -> Alcotest.fail "dark_land missing campaign scene"
+
 let shadow_path () =
-  let done_ = [ "wind"; "faerie_druid"; "soulbinder"; "catboy"; Campaign.stay_land ] in
+  let done_ =
+    [ "wind"; "faerie_druid"; "soulbinder"; "catboy"; Campaign.stay_land; "dark_land" ]
+  in
   check_bool "shadowmage" true (has done_ "shadowmage");
   check_bool "no crowd" true (has_not done_ "crowd");
   check_bool "panther" true (has (done_ @ [ "shadowmage" ]) "panther");
@@ -372,6 +384,7 @@ let shadow_path () =
 let antimancer_path () =
   let fork = [ "wind"; "faerie_druid"; "soulbinder"; "catboy"; Campaign.bring_city ] in
   check_bool "crowd" true (has fork "crowd");
+  check_bool "no dark land" true (has_not fork "dark_land");
   check_bool "no shadow" true (has_not fork "shadowmage");
   check_bool "antimancer after crowd" true (has (fork @ [ "crowd" ]) "antimancer");
   let done_ = fork @ [ "crowd"; "antimancer" ] in
@@ -482,11 +495,19 @@ let portraits_exist () =
       match n.meeting with
       | None -> ()
       | Some m -> (
-          check_bool (m.portrait_id ^ " npc") true (List.mem m.portrait_id Campaign.npcs);
-          if have_files then
-            match Assets.portrait m.portrait_id with
-            | Some _ -> ()
-            | None -> Alcotest.fail (m.portrait_id ^ " missing npc portrait")))
+          match (m.portrait_id, m.image) with
+          | Some id, None ->
+              check_bool (id ^ " npc") true (List.mem id Campaign.npcs);
+              if have_files then (
+                match Assets.portrait id with
+                | Some _ -> ()
+                | None -> Alcotest.fail (id ^ " missing npc portrait"))
+          | None, Some image ->
+              if Option.is_some (Assets.campaign "map") then (
+                match Assets.campaign image with
+                | Some _ -> ()
+                | None -> Alcotest.fail (image ^ " missing campaign scene"))
+          | _ -> Alcotest.fail (n.id ^ " meeting needs exactly one picture")))
     (Campaign.nodes ())
 
 let porter_node () =
@@ -494,9 +515,7 @@ let porter_node () =
   check_bool "not a fight" true (not (Campaign.is_fight n));
   check_bool "day chapter" true (n.chapter = Campaign.Day);
   check_bool "registered npc" true (List.mem "porter" Campaign.npcs);
-  Alcotest.(check (option string))
-    "portrait" (Some "porter")
-    (Option.map (fun (m : Campaign.meeting) -> m.portrait_id) n.meeting);
+  Alcotest.(check (option string)) "portrait" (Some "porter") (meeting_portrait "porter");
   check_bool "no choices" true
     (match n.meeting with Some m -> m.choices = [] | None -> false);
   check_bool "opens the day" true (has [ "porter" ] "chronicler");
@@ -510,9 +529,7 @@ let chronicler_node () =
   check_bool "not a fight" true (not (Campaign.is_fight n));
   check_bool "day chapter" true (n.chapter = Campaign.Day);
   check_bool "registered npc" true (List.mem "chronicler" Campaign.npcs);
-  Alcotest.(check (option string))
-    "portrait" (Some "chronicler")
-    (Option.map (fun (m : Campaign.meeting) -> m.portrait_id) n.meeting);
+  Alcotest.(check (option string)) "portrait" (Some "chronicler") (meeting_portrait "chronicler");
   check_bool "no choices" true
     (match n.meeting with Some m -> m.choices = [] | None -> false);
   check_bool "after porter" true (has [ "porter" ] "chronicler");
@@ -808,6 +825,7 @@ let () =
         [
           Alcotest.test_case "unlock" `Quick night_unlock;
           Alcotest.test_case "rogue path" `Quick rogue_path;
+          Alcotest.test_case "dark land" `Quick dark_land_node;
           Alcotest.test_case "shadow path" `Quick shadow_path;
           Alcotest.test_case "antimancer path" `Quick antimancer_path;
           Alcotest.test_case "faerie path" `Quick faerie_path;

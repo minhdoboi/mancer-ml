@@ -35,6 +35,19 @@ let sirin_after_orc_halves_the_bonus () =
   settle u;
   check_int "oldest first: (4+2+1)/2" 3 (attack_at u 1 0)
 
+let rusalka_removes_killed_card_from_deck () =
+  let u = new_game ~special:Fairy.house () in
+  place u 0 "fairy.rusalka" 0;
+  place u 1 "anger.werewolf" 0;
+  let d =
+    mk_damage 1000
+      { ctx_player = 0; ctx_card = Some (card_by_key "fairy.rusalka"); ctx_selected = 0 }
+  in
+  step u (fun () -> Slot.inflict (slot u 1 0) d);
+  check_bool "killed" true (is_empty u 1 0);
+  check_bool "dealt hand row stays empty" true
+    (List.mem (card_by_key "anger.werewolf").id (player u 1).pstate.ps_destroyed_cards)
+
 let cloud_does_not_trigger_marine () =
   let u = new_game ~mana:ten ~special:Faerie.house () in
   place u 1 "Marine" 0;
@@ -83,6 +96,13 @@ let cross_side_move_drops_every_flag () =
   step u (fun () -> Slots.move ~dest_player:(player u 1) (player u 0).slots_update 0 0);
   check_bool "landed" true (occupant u 1 0 = Some "anger.werewolf");
   check_int "no flags carried" 0 (Option.get (slot u 1 0).value).status
+
+let faceless_removes_opposite_card_from_deck () =
+  let u = new_game ~mana:ten ~special:Darksider.house () in
+  place u 1 "anger.werewolf" 2;
+  play u 0 "darksider.faceless.name" ~input:(Some 2) ~cost:5;
+  check_bool "dealt hand row stays empty" true
+    (List.mem (card_by_key "anger.werewolf").id (player u 1).pstate.ps_destroyed_cards)
 
 let warlock_uses_printed_cost () =
   let u = new_game ~mana:ten ~special:Darksider.house () in
@@ -155,6 +175,7 @@ let () =
         [
           test_case "custom multi flag" `Quick custom_attacks_are_multi;
           test_case "sirin source order" `Quick sirin_after_orc_halves_the_bonus;
+          test_case "rusalka destroys deck card" `Quick rusalka_removes_killed_card_from_deck;
           test_case "cloud no summon" `Quick cloud_does_not_trigger_marine;
         ] );
       ( "houses",
@@ -164,6 +185,7 @@ let () =
           test_case "manipulator full board" `Quick manipulator_steals_into_own_slot;
           test_case "manipulator drops shield" `Quick manipulator_does_not_steal_invincibility;
           test_case "cross-side move drops flags" `Quick cross_side_move_drops_every_flag;
+          test_case "faceless destroys deck card" `Quick faceless_removes_opposite_card_from_deck;
           test_case "warlock printed cost" `Quick warlock_uses_printed_cost;
           test_case "extremophile snapshot" `Quick extremophile_spawns_once;
           test_case "ring after submit" `Quick ring_buffs_when_played;
