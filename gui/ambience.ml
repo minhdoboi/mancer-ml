@@ -26,6 +26,7 @@ let update ~dt c =
   Rumble.update ~dt ~active:(active "elementalist") ~volume;
   Mountain_theme.update ~dt ~active:(active "mountainking") ~volume;
   Powermancer_theme.update ~dt ~active:(active "powermancer") ~volume;
+  Plaguebringer_theme.update ~dt ~active:(active "plaguebringer") ~volume;
   Chronomaster_theme.update ~dt ~active:(active "chronomaster") ~volume;
   Tinker_theme.update ~dt ~active:(active "tinker") ~volume;
   Soulreaper_theme.update ~dt ~active:(active "reaper") ~volume;
@@ -40,6 +41,7 @@ let unload () =
   Rumble.unload ();
   Mountain_theme.unload ();
   Powermancer_theme.unload ();
+  Plaguebringer_theme.unload ();
   Chronomaster_theme.unload ();
   Tinker_theme.unload ();
   Soulreaper_theme.unload ();

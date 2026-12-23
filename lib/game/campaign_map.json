@@ -411,7 +411,7 @@
       ],
       "fight": {
         "house_key": "elitesoldiers",
-        "bot_id": "strategist",
+        "bot_id": "oracle",
         "portrait_id": "elitesoldiers",
         "life": 40
       }
