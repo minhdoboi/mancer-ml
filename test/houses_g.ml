@@ -112,7 +112,11 @@ let incinerate_bans () =
   play u 0 "elementalist.incineration" ~input:None ~cost:5;
   check_bool "own" true (is_empty u 0 1);
   check_bool "opp" true (is_empty u 1 2);
-  check_bool "banned" false (enabled_of u 0 "anger.werewolf")
+  check_bool "banned" false (enabled_of u 0 "anger.werewolf");
+  check_bool "own card leaves an empty hand row" true
+    (List.mem (card_by_key "anger.werewolf").id (player u 0).pstate.ps_destroyed_cards);
+  check_bool "opponent card leaves an empty hand row" true
+    (List.mem (card_by_key "joy.faery").id (player u 1).pstate.ps_destroyed_cards)
 
 let frost_blocks () =
   let u = new_game ~mana:ten ~special:Elementalist.house () in

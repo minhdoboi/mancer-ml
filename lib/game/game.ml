@@ -87,6 +87,7 @@ let initial_player_state ?(life = default_life) (mana : int list) (d : player_de
       (match Array.find_opt (fun h -> h.phd_house.h_index = special_house_index) d.pd_houses with
       | Some h -> h.phd_house.h_data
       | None -> No_player_data);
+    ps_destroyed_cards = [];
     ps_transitions = [];
     ps_phase = None;
     ps_maluses = [];

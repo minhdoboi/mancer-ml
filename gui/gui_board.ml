@@ -153,6 +153,8 @@ let make_game ?(campaign = None) (setup : Table.setup) portraits table_of =
      old game to the new one without ever going inactive. *)
   Fx.clear ();
   Howl.reset ();
+  Chronomaster_theme.reset ();
+  Soulbinder_theme.reset ();
   let last_log = ref [] in
   let last_log_pos = ref 0 in
   let discovered = Hashtbl.create 16 in
@@ -1922,7 +1924,9 @@ let draw_hand_at ui pid ~cards_y ~header_y =
             let r = rect cx (oy ui (cards_y +. (float k *. (card_h +. card_gap)))) card_w card_h in
             let c = cd.cd_card in
             let known = reveal_all || Hashtbl.mem ui.discovered (pid, c.key) in
-            if known then (
+            let destroyed = List.mem c.id p.ps_destroyed_cards in
+            (* Keep the dealt row empty when Incineration destroyed the card. *)
+            if known && not destroyed then (
               let playable = card_playable ui pid cd hd in
               let active = can_choose && playable && input_ok ui in
               let is_selected = selected = Some c.key in
