@@ -14,7 +14,7 @@ Ported:
 - Deck shuffle constraints (`lib/game/shuffle.ml`)
 - Session, tournament driver, replay, campaign
 - Bots: greedy, Summoner, Strategist, Lecturer, Oracle, Diviner
-- Terminal UI (`bin/tui.ml`) and raylib UI (`bin/gui.ml`)
+- Raylib UI (`bin/gui.ml`)
 
 Not ported:
 

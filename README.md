@@ -1,16 +1,15 @@
 # mancer-ml
 
-OCaml port of freespectrogdx (Scala 3 + libGDX). The engine, all houses, the campaign, and both UIs
+OCaml port of freespectrogdx (Scala 3 + libGDX). The engine, all houses, the campaign, and the raylib UI
 are in. Port status and the Scala → OCaml map live in
 [docs/tech/migration.md](docs/tech/migration.md).
 
 ```sh
-eval $(opam env --switch=mancer)   # OCaml 5.2.0 + dune 3.24.2
-opam install notty raylib          # terminal UI, raylib UI
+eval $(opam env --switch=5.5.2)   # OCaml 5.5.2
+opam install raylib yojson-five alcotest ppx_expect
 dune build
 dune test                          # Alcotest suites + expect tests
 dune promote                       # accept a reviewed expect-test diff
-dune exec ./bin/tui.exe            # play or watch a game in the terminal
 dune exec ./bin/gui.exe            # raylib window; in a game, F8 cycles spell effects
 ```
 
@@ -20,7 +19,7 @@ Format with `dune fmt`.
 
 Presentation page [here](https://minhdoboi.github.io/mancer-ml).
 
-Both UIs open the same lobby: campaign, duel, and settings.
+The GUI opens the lobby: campaign, duel, and settings.
 
 **Duel** picks each seat (`human`, `greedy`, `summoner`, `strategist`,
 `lecturer`, `oracle`, or `diviner`) and a portrait. Two humans is hot-seat;
@@ -29,26 +28,12 @@ two bots is a game to watch.
 **Settings** picks both special houses, the bot budget, an optional seed,
 and the language. An empty house set plays every special.
 
-Like the Scala lobby, both UIs remember setup in `~/.mancer/user.prefs`
+Like the Scala lobby, the GUI remembers setup in `~/.mancer/user.prefs`
 (the same Java-properties file as `Storage.scala`, overridable with
 `$MANCER_USER_PREFS`). `$MANCER_LANG` (`fr`, `es`, `ru`, `vi`; default `en`)
 wins over the saved language when set; a language picked in the GUI settings
 takes effect on restart. Card text comes from `i18n/<lang>.properties` in
 the assets checkout, falling back to English per key.
-
-### Terminal
-
-```sh
-dune exec ./bin/tui.exe
-```
-
-On your move, pick a card with the arrows and press enter, then choose a
-highlighted slot (arrows or 0–5) and enter again; `p` passes. Space pauses
-a bot game. `w` saves to `tui-games/` in the tournament format. After a
-game, `r` replays the same seed and `n` deals again.
-
-Bots print stats to stdout, so the TUI sends stdout to `/dev/null` and
-draws on a duplicate of the terminal descriptor.
 
 ### Raylib
 
@@ -181,7 +166,7 @@ Another ranking of good classes to give an idea:
 
 ## Limitations
 
-Both UIs hide what the Scala game hides, but the bots don't play blind:
+The UI hides what the Scala game hides, but the bots don't play blind:
 like the original, they think on the full `game_state`, so anything the
 engine tracks is visible to them even when your board keeps it secret.
 
@@ -266,13 +251,13 @@ Full steps, signing, and DLL notes: [docs/tech/packaging.md](docs/tech/packaging
 | `lib/bots/` | Search bots |
 | `lib/game/` | Session, table, shuffle, campaign, tournament, assets |
 | `gui/` | The raylib front end as a library: spell effects (`fx*`) and the screens (`gui_*`) |
-| `bin/` | `main`, `tui`, `gui` (entry point), `replay`, `compare_engines`, `sync_assets`, `cardlist` |
+| `bin/` | `main`, `gui` (entry point), `replay`, `compare_engines`, `sync_assets`, `cardlist` |
 | `templates/` | The grimoire page: `cards.html` with `cards.css` and `cards.js` beside it |
 | `test/` | Alcotest suites, `expect/` board snapshots, `support/` fixtures |
 
 `session.mli` drives a live game: `Session.create`, `status`,
 `legal_commands`, `submit`, plus an `on_event` listener. `table.mli` sits
-on top for front ends (seats, seeded deals, bot dispatch, legal targets).
+on top for the front end (seats, seeded deals, bot dispatch, legal targets).
 `engine.ml` is modules in dependency order (`Houses`, `Slot`, `Slots`,
 `Player`, `Reaction`, `Updater`) followed by the card effect combinators.
 House code reads like the Scala: `Slot.inflict s d`, `Player.inflict op d`,

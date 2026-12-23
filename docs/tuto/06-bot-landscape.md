@@ -156,8 +156,7 @@ flag of its own.
 ## 4. Reading the stats lines
 
 Every search bot prints one line per move when `stats_log` is on — which is the
-default in tournaments and off in the front ends, where the TUI redirects bot
-stdout to `/dev/null` so the screen stays clean.
+default in tournaments and off in the GUI.
 
 ```text
 oracle-stats search playouts=60 wins=0 losses=0 sims=28640 rounds=2 spentMs=200/budgetMs=200 best=0.354 n=14 cmd=0> sadness.shadow at 5

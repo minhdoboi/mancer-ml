@@ -424,7 +424,7 @@ let record t : Game_record.t =
   in
   let name pid = seat_name (seat t pid) in
   {
-    game = Printf.sprintf "tui-%d" t.seed;
+    game = Printf.sprintf "mancer-%d" t.seed;
     bot_names = (name owner, name opponent);
     starting_player = t.setup.starting;
     special_names =
@@ -481,7 +481,7 @@ let save t ~dir =
   Out_channel.with_open_text path (fun oc -> output_string oc (Game_record.to_json (record t)));
   path
 
-(* ---- lobby (shared by the TUI and the GUI) ---- *)
+(* ---- lobby ---- *)
 
 let budget_options = [ 100; 250; 500; 1000; 2000; 5000 ]
 let languages = [ "en"; "fr"; "es"; "ru"; "vi" ]
@@ -527,7 +527,7 @@ let persist_duel ((seat0, port0), (seat1, port1)) =
   Prefs.set_setup_portraits p (port0, port1);
   match seat1 with Bot _ -> Prefs.set_ai_opponent p port1 | Human -> ()
 
-(* ---- card play (shared by the TUI and the GUI) ---- *)
+(* ---- card play ---- *)
 
 let human_to_move t = match to_move t with Some pid when seat t pid = Human -> Some pid | _ -> None
 

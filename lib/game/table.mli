@@ -1,5 +1,5 @@
 (** A game between two seats, each a human or a bot: dealing from a seed, bot dispatch, and the move choices a
-    UI offers for each card. Built on {!Session}; the terminal UI uses it, and a graphical one can too.
+    UI offers for each card. Built on {!Session}.
 
     The human picks a card, then one of {!choices} for it; a bot seat plays with {!play_bot}. Both go through
     {!Session.submit}, so the event stream is the same whoever moves. *)

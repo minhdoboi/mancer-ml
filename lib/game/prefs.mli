@@ -1,9 +1,10 @@
 (** User preferences in the [.mancer] folder, ported from Scala [Storage].
 
     The desktop Scala game keeps a Java properties file at [<home>/.mancer/user.prefs]. Key names and defaults
-    here match [Storage.scala] so both front ends can share the file; {!persist} writes it straight away, like
-    [Storage.persist]. Keys under [setup.*] are extra: the OCaml setup screens (seats, single specials, bot
-    budget, portraits). Override the file location with [$MANCER_USER_PREFS] (used by tests). *)
+    here match [Storage.scala] so the OCaml and Scala front ends can share the file; {!persist} writes it
+    straight away, like [Storage.persist]. Keys under [setup.*] are extra: the OCaml setup screens (seats,
+    single specials, bot budget, portraits). Override the file location with [$MANCER_USER_PREFS] (used by
+    tests). *)
 
 type t
 (** An open preferences file: its path plus the live key/value table. *)

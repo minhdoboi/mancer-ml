@@ -1,4 +1,4 @@
-(* Raylib UI: the same Table as the terminal UI, drawn with the vibe card art.
+(* Raylib UI: the game Table drawn with the vibe card art.
    Layout uses Scala's 832×768 world, scaled to a window that fills the
    monitor height. Bots search on a second domain so the window keeps
    drawing; their move is submitted here. *)

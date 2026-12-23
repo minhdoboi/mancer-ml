@@ -135,9 +135,8 @@ plus chaque enfant de la racine avec son nombre de visites et sa moyenne,
 ## 4. Lire les lignes de stats
 
 Chaque bot de recherche affiche une ligne par coup quand `stats_log` est
-actif — c'est le cas par défaut en tournoi, mais pas dans les front ends, où la
-TUI redirige la sortie standard des bots vers `/dev/null` pour garder l'écran
-propre.
+actif — c'est le cas par défaut en tournoi, mais pas dans l'interface
+graphique.
 
 ```text
 oracle-stats search playouts=60 wins=0 losses=0 sims=28640 rounds=2 spentMs=200/budgetMs=200 best=0.354 n=14 cmd=0> sadness.shadow at 5
