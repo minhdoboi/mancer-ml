@@ -352,8 +352,8 @@ let war_backpack : card_effect =
               Player.remove_desc_mod (player_of_env e) hide_spell_mod) ))
     (find_soldier p commando_ref)
 
-let upgrade key description ?(input_spec = No_input) effect =
-  spell ~key ~description ~input_spec ~effects:(effects [ (Direct, effect) ]) ()
+let upgrade key description ?(input_spec = No_input) eff =
+  spell ~key ~description ~input_spec ~effects:(effects [ (Direct, eff) ]) ()
 
 let bolster = upgrade "elitesoldiers.bolster" "elitesoldiers.bolster.description" bolster_club
 let wide_shield_card = upgrade "elitesoldiers.wideshield" "elitesoldiers.wideshield.description" wide_shield

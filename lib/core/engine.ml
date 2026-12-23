@@ -704,6 +704,7 @@ let copy_player_state (p : player_state) =
     ps_life = p.ps_life;
     ps_effects = p.ps_effects;
     ps_data = p.ps_data;
+    ps_destroyed_cards = p.ps_destroyed_cards;
     ps_transitions = p.ps_transitions;
     ps_phase = p.ps_phase;
     ps_maluses = p.ps_maluses;

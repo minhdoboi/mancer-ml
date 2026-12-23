@@ -19,11 +19,11 @@ friends directly.
 ```text
 bin/                 entry points, one file per executable
   main.ml            headless tournament driver
-  tui.ml             terminal UI (notty)
   gui.ml             raylib window
   replay.ml          recorded game -> board snapshots
   compare_engines.ml OCaml vs Scala divergence check
   sync_assets.ml     cut the portraits in assets/source/
+  cardlist.ml        generate the card lists and docs/cards.html
 
 gui/  (mancer_gui, unwrapped)
   gui_board.ml       the game screen, and the bot search domain
@@ -367,8 +367,7 @@ any moment, because the loop can be cut off between any two simulations.
 
 In the raylib UI the search runs on a second domain so the window keeps drawing
 (`gui/gui_board.ml:320`), with `settle` (`gui_board.ml:221`) joining before
-the game is left. The TUI plays bots synchronously on its main loop and sends
-bot stdout to `/dev/null` so the stats lines do not corrupt the screen.
+the game is left.
 
 ## 8. Decks and the rest of the plumbing
 
@@ -386,7 +385,7 @@ runs `Game.init_cards` over every house and is a hard prerequisite for anything
 that builds decks — an uninitialised house reports the same card index for all
 its cards and no legal deck exists.
 
-`Table` sits above `Session` for the front ends (seats, seeded deals, bot
+`Table` sits above `Session` for the front end (seats, seeded deals, bot
 dispatch, legal targets, saves); `Tournament` deliberately does **not** use it
 and goes straight from `Shuffle` to `Session.play_game` (`tournament.ml:706`),
 so a headless tournament never pays for UI bookkeeping.

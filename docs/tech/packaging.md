@@ -96,7 +96,7 @@ the GUI clears `WAYLAND_DISPLAY` so GLFW talks to X11.
 
 ```sh
 eval $(opam env --switch=mancer)
-opam install notty raylib
+opam install raylib
 git submodule update --init
 dune build --release bin/gui.exe
 scripts/package.sh
@@ -132,7 +132,7 @@ or a `macos-*` CI runner.
 
 ```sh
 eval $(opam env --switch=mancer)
-opam install notty raylib
+opam install raylib
 git submodule update --init
 scripts/package.sh
 ```
@@ -166,7 +166,7 @@ mingw (not MSVC). Git Bash or MSYS2 can run `scripts/package.sh`.
 
 ```bat
 opam env --switch=mancer > tmp.bat && tmp.bat
-opam install notty raylib
+opam install raylib
 git submodule update --init
 dune build --release bin/gui.exe
 sh scripts/package.sh
@@ -196,7 +196,6 @@ add one, install the folder as-is and point the shortcut at `mancer.bat`.
 
 ## What not to ship
 
-- `bin/tui.exe` — needs a real terminal; the zip is the raylib window.
 - `bin/main.exe`, `compare_engines`, `sync_assets` — tournament and
   developer tools.
 - `assets/source/` and the assets git metadata.

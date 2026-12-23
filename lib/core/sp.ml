@@ -339,6 +339,9 @@ and player_state = {
   mutable ps_life : int;
   mutable ps_effects : (phase * card_effect) list;
   mutable ps_data : player_data;
+  (* Cards permanently destroyed in the deck by effects such as Incineration.
+     The hand keeps their dealt rows but draws no card in them. *)
+  mutable ps_destroyed_cards : int list;
   mutable ps_transitions : transition list;
   (* The named extra phase the player is in, if any (Scala's LifeLabel phase
      plate): set when a [Wait_player] is consumed and cleared when the player's

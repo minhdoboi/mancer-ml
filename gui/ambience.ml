@@ -26,8 +26,10 @@ let update ~dt c =
   Rumble.update ~dt ~active:(active "elementalist") ~volume;
   Mountain_theme.update ~dt ~active:(active "mountainking") ~volume;
   Powermancer_theme.update ~dt ~active:(active "powermancer") ~volume;
+  Chronomaster_theme.update ~dt ~active:(active "chronomaster") ~volume;
   Tinker_theme.update ~dt ~active:(active "tinker") ~volume;
   Soulreaper_theme.update ~dt ~active:(active "reaper") ~volume;
+  Soulbinder_theme.update ~dt ~active:(active "soulbinder") ~volume;
   Choir.update ~active:(active "limbo") ~volume;
   Drums.update ~dt ~active:(active "spiritshaman") ~volume;
   Howl.update ~dt ~active:(active "shaman") ~volume;
@@ -38,8 +40,10 @@ let unload () =
   Rumble.unload ();
   Mountain_theme.unload ();
   Powermancer_theme.unload ();
+  Chronomaster_theme.unload ();
   Tinker_theme.unload ();
   Soulreaper_theme.unload ();
+  Soulbinder_theme.unload ();
   Choir.unload ();
   Drums.unload ();
   Howl.unload ();

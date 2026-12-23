@@ -5,10 +5,10 @@
     portraits, house choices, campaign progress — goes through [Storage.persist], which updates the in-memory
     properties, stores the file, and re-reads the fields.
 
-    This module is the same idea: key names and defaults match [Storage.scala] so the two front ends can share
-    one file, and [persist] writes the file straight away. Keys the OCaml UIs need beyond the Scala set (the
-    two seats, the two single specials, the bot budget and the two portraits) live under [setup.*]; the shared
-    keys ([language], [sound.level], [player.portrait], …) keep their Scala names. *)
+    This module is the same idea: key names and defaults match [Storage.scala] so the OCaml and Scala front
+    ends can share one file, and [persist] writes the file straight away. Keys the OCaml UI needs beyond the
+    Scala set (the two seats, the two single specials, the bot budget and the two portraits) live under
+    [setup.*]; the shared keys ([language], [sound.level], [player.portrait], …) keep their Scala names. *)
 
 type side = Player | Ai
 

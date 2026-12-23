@@ -109,10 +109,10 @@ let add_on_turn slot f =
   Slot.update slot (fun st ->
       let cards = st.card.c_card in
       let old = cards.effects in
-      let effect =
+      let on_turn =
         match old.on_turn with None -> f | Some g -> fun env -> g env; f env
       in
-      { st with card = { st.card with c_card = { cards with effects = { old with on_turn = Some effect } } } })
+      { st with card = { st.card with c_card = { cards with effects = { old with on_turn = Some on_turn } } } })
 
 let apply_original ra target d (p : player_update) =
   match ra.apply_ with
@@ -448,7 +448,7 @@ let blacksmith_listener () =
         attached := None;
         match List.assoc_opt key spell_effects with
         | None -> ()
-        | Some effect ->
+        | Some eff ->
             (* [Ev_summon] is already out: the look rides the wielder's own
                slot, and it comes before the effect can kill anything.  The bow
                is the exception: it casts no overlay on the summon, its arrow
@@ -463,7 +463,7 @@ let blacksmith_listener () =
                 let env = mk_env p.pid p.updater in
                 env.env_selected <- num;
                 env.env_card <- List.assoc_opt key !spell_cards;
-                effect env))
+                eff env))
   in
   {
     default_listener with

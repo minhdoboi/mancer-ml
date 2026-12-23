@@ -81,8 +81,10 @@ let incinerate : card_effect =
  fun env ->
   let destroy (s : slot_update) =
     let card = (Slot.get s).card.c_card in
+    let p = s.slots.player in
     s.overridable_destroy ();
-    Player.add_desc_mod s.slots.player (destroyed_mod card)
+    p.pstate.ps_destroyed_cards <- card.id :: p.pstate.ps_destroyed_cards;
+    Player.add_desc_mod p (destroyed_mod card)
   in
   Option.iter destroy (reduce_filled (player_of_env env).slots_update lowest_life);
   Option.iter destroy (reduce_filled (other_of_env env).slots_update highest_life)

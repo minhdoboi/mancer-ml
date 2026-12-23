@@ -14,11 +14,6 @@
  (libraries mancer unix))
 
 (executable
- (name tui)
- (modules tui)
- (libraries mancer notty notty.unix unix))
-
-(executable
  (name gui)
  (modules gui)
  (libraries mancer mancer_gui raylib ctypes))
