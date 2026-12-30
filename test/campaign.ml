@@ -250,6 +250,21 @@ let fairy_sage_node () =
   check_bool "gates ram" true (has_not [ "fairy_knight" ] "ram");
   check_bool "ram after the sage" true (has [ "fairy_knight"; "fairy_sage" ] "ram")
 
+let panther_node () =
+  let n = Campaign.node "panther" in
+  check_bool "not a fight" true (not (Campaign.is_fight n));
+  check_bool "registered npc" true (List.mem "panther" Campaign.npcs);
+  match n.meeting with
+  | None -> Alcotest.fail "panther has no meeting"
+  | Some m ->
+      Alcotest.(check (option string)) "portrait" (Some "panther") m.portrait_id;
+      check_bool "has an intro" true m.intro;
+      Alcotest.(check (option string)) "intro picture" (Some "panther_eyes") m.intro_image;
+      if Option.is_some (Assets.campaign "map") then
+        match Assets.campaign "panther_eyes" with
+        | Some _ -> ()
+        | None -> Alcotest.fail "panther_eyes missing campaign scene"
+
 let pug_node () =
   let n = Campaign.node "pug" in
   check_bool "not a fight" true (not (Campaign.is_fight n));
@@ -396,15 +411,38 @@ let antimancer_path () =
     (available (done_ @ [ "zen"; "fisherman" ]));
   Alcotest.check ss "after kahjivir" [ "catwoman"; "fisherman" ]
     (available (done_ @ [ "zen"; "kahjivir" ]));
-  Alcotest.check ss "after catwoman" [ "chronomaster"; "fisherman" ]
+  Alcotest.check ss "after catwoman" [ "envoys"; "fisherman" ]
     (available (done_ @ [ "zen"; "kahjivir"; "catwoman" ]));
+  Alcotest.check ss "after envoys" [ "chronomaster"; "fisherman" ]
+    (available (done_ @ [ "zen"; "kahjivir"; "catwoman"; "envoys" ]));
   Alcotest.check ss "fisherman branch" [ "kahjivir"; "shaman" ]
     (available (done_ @ [ "zen"; "fisherman"; "conjurer" ]));
   Alcotest.check ss "kahjivir branch" [ "fisherman"; "limbo" ]
-    (available (done_ @ [ "zen"; "kahjivir"; "catwoman"; "chronomaster" ]));
+    (available (done_ @ [ "zen"; "kahjivir"; "catwoman"; "envoys"; "chronomaster" ]));
   Alcotest.check ss "after shaman" [ "kahjivir"; "limbo" ]
     (available (done_ @ [ "zen"; "fisherman"; "conjurer"; "shaman" ]));
   check_bool "crowd meeting" true (not (Campaign.is_fight (Campaign.node "crowd")))
+
+let envoys_node () =
+  let n = Campaign.node "envoys" in
+  let f = match n.fight with Some f -> f | None -> Alcotest.fail "envoys has no fight" in
+  check_bool "night chapter" true (n.chapter = Campaign.Night);
+  Alcotest.(check string) "house" "envoys" f.house_key;
+  Alcotest.(check string) "bot" "summoner" f.bot_id;
+  Alcotest.(check string) "portrait" "envoys" f.portrait_id;
+  Alcotest.(check (option int)) "full life" None f.life;
+  check_bool "not passable" false f.passable;
+  check_bool "portrait registered" true (List.mem "envoys" Campaign.campaign_portraits);
+  check_bool "house resolves" true
+    (Option.is_some (Campaign.house_of (Catalog.init (); Catalog.specials) "envoys"));
+  let after_catwoman = [ "wind"; "kahjivir"; "catwoman" ] in
+  check_bool "after catwoman" true (has after_catwoman "envoys");
+  check_bool "catwoman no longer opens chronomaster directly" true (has_not after_catwoman "chronomaster");
+  check_bool "envoys opens chronomaster" true (has (after_catwoman @ [ "envoys" ]) "chronomaster");
+  check_bool "other chronomaster approaches stay direct" true
+    (has [ "wind"; "battlemage" ] "chronomaster"
+    && has [ "wind"; Campaign.to_mountain ] "chronomaster"
+    && has [ "wind"; "snowblood" ] "chronomaster")
 
 let faerie_path () =
   let done_ = [ "wind"; "faerie_druid" ] in
@@ -637,12 +675,14 @@ let i18n_keys () =
       "campaign.innkeeper.wake.title";
       "campaign.innkeeper.wake";
     ]
-    (* Every fight node carries its own win/lose text, so
+    (* Every fight node carries its own name, message and win/lose text, so
        {!Campaign.end_message_key}'s per-bot fallback never fires and no
        campaign.end.<bot>.* key is required. *)
     @ List.concat_map
         (fun (n : Campaign.node) ->
-          if Campaign.is_fight n then [ "campaign." ^ n.id ^ ".win"; "campaign." ^ n.id ^ ".lose" ] else [])
+          if Campaign.is_fight n then
+            List.map (fun suffix -> "campaign." ^ n.id ^ "." ^ suffix) [ "name"; "message"; "win"; "lose" ]
+          else [])
         (Campaign.nodes ())
     @ List.concat_map
         (fun (n : Campaign.node) ->
@@ -828,6 +868,7 @@ let () =
           Alcotest.test_case "dark land" `Quick dark_land_node;
           Alcotest.test_case "shadow path" `Quick shadow_path;
           Alcotest.test_case "antimancer path" `Quick antimancer_path;
+          Alcotest.test_case "envoys" `Quick envoys_node;
           Alcotest.test_case "faerie path" `Quick faerie_path;
           Alcotest.test_case "warp fork" `Quick warp_fork;
           Alcotest.test_case "highpriest" `Quick highpriest_gate;
@@ -838,6 +879,7 @@ let () =
         [
           Alcotest.test_case "houses" `Quick houses_resolve;
           Alcotest.test_case "portraits" `Quick portraits_exist;
+          Alcotest.test_case "panther" `Quick panther_node;
           Alcotest.test_case "porter" `Quick porter_node;
           Alcotest.test_case "chronicler" `Quick chronicler_node;
           Alcotest.test_case "end lines" `Quick end_lines;

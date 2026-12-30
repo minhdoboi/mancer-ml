@@ -326,6 +326,13 @@ let aura_of_illumination =
     ~effects:(effects [ (Direct, cast_aura illumination_key) ])
     ()
 
+let aura_card key =
+  match key with
+  | k when k = life_key -> Some aura_of_life
+  | k when k = protection_key -> Some aura_of_protection
+  | k when k = illumination_key -> Some aura_of_illumination
+  | _ -> None
+
 let crystalline_palace =
   let c =
     creature ~key:"lightstave.crystallinepalace" ~attack:(attack 3) ~life:27

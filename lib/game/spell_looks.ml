@@ -86,6 +86,9 @@ let looks =
     ("plaguebringer.infect", look Drops Target 0.5 0.72 0.18 ~power:1.2 ());
     ("plaguebringer.infest", look Eyes Target 0.8 0.6 0.15 ~power:1.15 ());
     ("elitesoldiers.battleshout", look Ring Target 0.9 0.4 0.15 ~power:1.1 ());
+    ("envoys.emergency", look Ring Own_life 1. 0.8 0.3 ~power:1.2 ());
+    ("envoys.healermove", look Swirl Own_target 0.55 0.95 0.65 ~power:1.1 ());
+    ("envoys.archermove", look Swirl Own_target 0.65 0.75 1. ~power:1.1 ());
   ]
 
 (* Spells the GUI draws itself, either from [for_spell] (a bespoke case on the
@@ -170,6 +173,9 @@ let custom =
     "elitesoldiers.chainmail";
     "elitesoldiers.warbackpack";
     "elitesoldiers.sniper";
+    (* Hell Potion blinks its target and then sends travelling ray-particles
+       to the other creatures, so it needs a bespoke effect. *)
+    "envoys.hellpotion";
     (* Focus has no cast overlay: the boxes over the creatures it reads, and the
        arc of their mana, are the whole effect (see [for_ability]). *)
     "zen.focus";

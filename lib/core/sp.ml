@@ -100,6 +100,10 @@ and slot_data =
   | Bennu_dead
   (* High Priest Babi: last seen opponent mana total *)
   | Babi_mana of int
+  (* Envoys Creeping Plant: the opposed column and the opponent slots its vines have reached *)
+  | Envoy_vines of int * int list
+  (* Envoys Archer: owner turns survived, for its every-third-turn volley *)
+  | Envoy_archer of int
 
 and slot_snap = {
   ss_num : int;
@@ -261,7 +265,13 @@ and creature_body = {
   b_data : slot_data;
 }
 
-and creature = { c_card : card; c_body : creature_body }
+and creature = {
+  c_card : card;
+  c_body : creature_body;
+  (* Warp Stranger keeps the actual source card as well as copying its effects.
+     The preview uses this to name the source after the original leaves play. *)
+  c_cloned_from : card option;
+}
 
 and slot_state = {
   card : creature;

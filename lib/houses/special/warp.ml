@@ -38,7 +38,7 @@ let mere_mortal (orig : creature) : creature =
       creature_body = Some body;
     }
   in
-  { c_card = card; c_body = body }
+  { c_card = card; c_body = body; c_cloned_from = None }
 
 (* [st] has already been taken off the slot *)
 let bridle (st : slot_state) (slot : slot_update) =
@@ -107,6 +107,10 @@ let stranger_source =
   Attack_state_func
     (fun a p -> a + Array.fold_left (fun m h -> max m h.mana) 0 (other_player p).houses_update.hu_value)
 
+let has_effects (e : phase_effects) =
+  Option.is_some e.direct || Option.is_some e.on_turn || Option.is_some e.on_end_turn
+  || Option.is_some e.on_start
+
 (* MergeStranger: the Stranger's body with the opposite creature's effects, reaction and attack kind *)
 let merge_stranger (s : creature) (c : creature) : creature =
   let sb = s.c_body and cb = c.c_body in
@@ -130,7 +134,18 @@ let merge_stranger (s : creature) (c : creature) : creature =
       creature_body = Some body;
     }
   in
-  { c_card = card; c_body = body }
+  let source = match c.c_cloned_from with Some source -> source | None -> c.c_card in
+  {
+    c_card = card;
+    c_body = body;
+    c_cloned_from = (if has_effects card.effects then Some source else None);
+  }
+
+let cloned_source (c : creature) =
+  if c.c_card.key = "warp.stranger" && has_effects c.c_card.effects then c.c_cloned_from else None
+
+let cloaked_source (st : slot_state) =
+  match st.data with Cloaked hidden -> Some hidden.card.c_card | _ -> None
 
 let merge : card_effect =
  fun env ->
@@ -227,7 +242,7 @@ let silent_photographer (photo : card) : creature =
     match photo.creature_body with
     | Some b ->
         let body = { b with b_new_reaction = Reaction.default } in
-        { c_card = { photo with creature_body = Some body }; c_body = body }
+        { c_card = { photo with creature_body = Some body }; c_body = body; c_cloned_from = None }
     | None -> failwith "warp.photographer is not a creature"
   in
   mere_mortal inert
@@ -299,7 +314,9 @@ let warp_listener () =
           p.updater.desc.gd_players.(op.pid).pd_houses;
         !inner.hl_init p;
         init_owner_death p;
-        match op.pstate.ps_data with No_player_data | Reaper_data _ | Plague_data _ -> () | data -> Player.set_data p data);
+        match op.pstate.ps_data with
+        | No_player_data | Reaper_data _ | Plague_data _ -> ()
+        | data -> Player.set_data p data);
   }
 
 let errant =

@@ -7,3 +7,6 @@ val auras : Sp.player_state -> Sp.aura_state list
 
 val aura_color : string -> int * int * int * int
 (** The outline/badge colour of an Aura, by card key. *)
+
+val aura_card : string -> Sp.card option
+(** The card owning an active Aura's rules text. *)

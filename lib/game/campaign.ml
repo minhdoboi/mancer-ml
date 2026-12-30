@@ -26,6 +26,9 @@ type meeting = {
   intro : bool;
       (** when true, the map dialog first shows [campaign.<id>.intro] as a
           narration without a portrait, then the meeting card itself *)
+  intro_image : string option;
+      (** an optional scene for the intro narration, looked up by
+          {!Assets.campaign}; [None] shows the narration without a picture *)
   outro : bool;
       (** when true, the meeting card's leave button first shows
           [campaign.<id>.outro] as a narration (over {!outro_image}) before
@@ -184,6 +187,7 @@ let parse_node j =
       image;
       choices = (match member "choices" j with `Null -> [] | _ -> List.map choice (strings "choices" j));
       intro = (match member "intro" j with `Bool b -> b | _ -> false);
+      intro_image = (match member "intro_image" j with `String s -> Some s | _ -> None);
       outro = (match member "outro" j with `Bool b -> b | _ -> false);
       outro_image = (match member "outro_image" j with `String s -> Some s | _ -> None);
       portrait_scale =
@@ -269,6 +273,7 @@ let isolate_path =
         "fisherman";
         "kahjivir";
         "catwoman";
+        "envoys";
         "shaman";
         "conjurer";
         "chronomaster";
@@ -365,6 +370,7 @@ let campaign_portraits =
     "zen";
     "kahjivir";
     "conjurer";
+    "envoys";
     "chronomaster";
     "shaman";
     "warp";

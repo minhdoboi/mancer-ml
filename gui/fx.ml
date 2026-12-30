@@ -29,6 +29,12 @@ type layout = Fx_core.layout = {
   extreme_house : Mancer.Sp.player_id -> [ `Highest | `Lowest ] -> int;
 }
 
+type vine_link = Fx_core.vine_link = {
+  vine_key : Mancer.Sp.player_id * int * int;
+  vine_from : spot;
+  vine_to : spot;
+}
+
 let set_transform = Fx_core.set_transform
 let set_font = Fx_core.set_font
 let load = Fx_core.load
@@ -58,6 +64,7 @@ let mana_arcs = Fx_stage.mana_arcs
 let demo_names = Fx_stage.demo_names
 let spawn_demo = Fx_stage.spawn_demo
 let set_vortex_spots spots = Fx_core.vortex_spots := spots
+let set_vine_links links = Fx_core.vine_links := links
 let vortex_badge (layout : layout) pid = Fx_dedicated.vortex_badge_of (layout.life pid)
 
 let set_powder_spots ~occupied spots =

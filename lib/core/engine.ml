@@ -29,7 +29,7 @@ let other_player (p : player_update) = p.updater.player_updates.(other p.pid)
 
 let make_creature (c : card) =
   match c.creature_body with
-  | Some b -> { c_card = c; c_body = b }
+  | Some b -> { c_card = c; c_body = b; c_cloned_from = None }
   | None -> failwith (c.name ^ " is not a creature")
 
 let mk_env pid (u : updater) =

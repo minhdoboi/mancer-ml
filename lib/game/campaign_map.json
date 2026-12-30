@@ -677,6 +677,20 @@
       }
     },
     {
+      "id": "envoys",
+      "chapter": "night",
+      "x": 0.53,
+      "y": 0.74,
+      "after": [
+        "catwoman"
+      ],
+      "fight": {
+        "house_key": "envoys",
+        "bot_id": "summoner",
+        "portrait_id": "envoys"
+      }
+    },
+    {
       "id": "conjurer",
       "chapter": "night",
       "x": 0.53,
@@ -696,7 +710,7 @@
       "x": 0.67,
       "y": 0.74,
       "after_any": [
-        "catwoman",
+        "envoys",
         "to_mountain",
         "battlemage",
         "snowblood"
@@ -890,6 +904,8 @@
       ],
       "meeting": {
         "portrait_id": "panther",
+        "intro": true,
+        "intro_image": "panther_eyes",
         "portrait_scale": 1.3
       }
     },
@@ -1308,6 +1324,10 @@
     },
     {
       "from": "catwoman",
+      "to": "envoys"
+    },
+    {
+      "from": "envoys",
       "to": "chronomaster"
     },
     {

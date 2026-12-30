@@ -2,43 +2,117 @@
 
 Fiche de langue pour le texte de la rencontre `panther` (chapitre *night*,
 débloqué après `shadowmage` ; le nœud est une **rencontre**, non un duel :
-`Campaign.npcs`, portrait `panther`, nom `Bagh`). Bagh n'a pas de maison : il
-n'y a donc qu'un seul champ à étudier, `campaign.panther.message`, et un seul
-paragraphe. C'est un avertissement de promeneur nocturne, le pendant animal de
-la séquence `campaign.night` : la nuit, sous ses airs de calme, fabrique des
+`Campaign.npcs`, portrait `panther`, nom `Bagh`). Bagh n'a pas de maison : la
+rencontre associe une narration liminaire, `campaign.panther.intro`, illustrée
+par `assets/campaign/panther_eyes.jpg`, et son propre avertissement,
+`campaign.panther.message`. Le premier champ place le joueur face à l'animal ;
+le second est un avertissement de promeneur nocturne, le pendant animal de la
+séquence `campaign.night` : la nuit, sous ses airs de calme, fabrique des
 histoires. Elle trouve son contrepoint dans `campaign.elder.md` : la même nuit,
 mais vue par un ancien, qui avertit non des récits mais des royaumes que les
 mages s'y bâtissent.
 
-**Ton.** Bagh parle à la première personne neutre (`tôi`), comme l'hôte de la
-nuit (`campaign.night.md`), et non au `ta` dominateur des maîtres. Il ne dit ni
-`ngươi` ni `ta` : il n'a de prise ni de supériorité sur le joueur, et pas
-davantage d'adresse directe — le récit ne met en scène que des victimes,
-désignées par `họ` (les gens déjà pris dans les histoires). Son sujet n'est pas
-le duel mais le récit qui l'entoure — `thôi miên` (« hypnotiser »), `câu
-chuyện` (« histoire »), `khoảng trống` (« le vide ») et `nghi ngờ` (« le
-doute »).
+**Ton.** La narration liminaire interpelle le joueur avec `bạn`. Bagh parle
+ensuite à la première personne neutre (`tôi`), comme l'hôte de la nuit
+(`campaign.night.md`), et non au `ta` dominateur des maîtres. Il s'adresse
+d'abord directement au joueur avec ce même `bạn` neutre (« Bạn không cần sợ
+đâu »), puis décrit les victimes par `họ` (les gens déjà pris dans les
+histoires). Il ne dit ni `ngươi` ni `ta` : son ouverture apaise le joueur au
+lieu de l'abaisser. Son sujet n'est pas le duel mais le récit qui l'entoure —
+`thôi miên` (« hypnotiser »), `câu chuyện` (« histoire »), `khoảng trống` (« le
+vide ») et `nghi ngờ` (« le doute »).
 
 ---
 
-## 1. `campaign.panther.message` — les histoires qui tiennent les gens
+## 1. `campaign.panther.intro` — deux yeux dans la nuit
 
-> Ban đêm, tôi đã thấy các pháp sư thôi miên người ta và nhốt họ vào những câu chuyện không hề có thật. Và trong những câu chuyện đó, ánh sáng cũng nguy hiểm không kém bóng tối — nó đã bị bóp méo, bị lợi dụng để che giấu những gì bóng tối che chở. Nó khiến họ nghi ngờ những gì sống trong bóng tối, cái khoảng trống mà chính họ có thể đã lấp đầy. Trong khoảng trống ấy, nỗi sợ len vào và đi theo họ ra ngoài, đến tận ban ngày.
+> Trong bóng tối, một đôi mắt đang nhìn chằm chằm vào bạn. Chúng ngang tầm mắt bạn, và mặc dù sợ hãi, bạn vẫn tiến lại gần.
 
-*La nuit, j'ai vu des mages hypnotiser les gens et les enfermer dans des
+*Dans l'obscurité, deux yeux vous fixent. Ils sont à la hauteur de vos yeux et,
+malgré votre peur, vous vous approchez.*
+
+### `Trong bóng tối` — dans les ténèbres
+
+- `trong` : dans (**purement vietnamien**). `bóng tối` : littéralement « ombre
+  sombre » (`bóng` et `tối` sont natifs), voir le § 2 et `campaign.night.md`.
+- La narration ne nomme pas encore la panthère : l'image montre deux petits
+  points lumineux sous les branches à peine visibles d'un arbre, sans révéler
+  l'animal, avant que Bagh ne prenne la parole.
+
+### `một đôi mắt` — une paire d'yeux
+
+- `một` : un (**purement vietnamien**). `đôi` : paire, duo (natif). `mắt` :
+  œil (natif). `một đôi mắt` dit naturellement « une paire d'yeux », donc
+  exactement deux yeux.
+- Le classificateur insiste sur le couple plutôt que sur un visage complet :
+  le regard précède l'identification de l'animal.
+
+### `nhìn chằm chằm vào bạn` — vous fixer du regard
+
+- `nhìn` : regarder (**purement vietnamien**). `chằm chằm` : fixement, sans
+  détourner les yeux (réduplication native). `vào` : vers (natif). `bạn` :
+  pronom d'adresse neutre, voir `campaign.dark_land.md`.
+- Comme dans l'ouverture du monologue de Bagh au § 2, la narration s'adresse
+  directement au joueur : ses yeux croisent ceux de la créature.
+
+### `ngang tầm mắt bạn` — à la hauteur de vos yeux
+
+- `ngang` : de même niveau (**purement vietnamien**). `tầm` : portée, niveau
+  (natif dans `tầm mắt`). `mắt bạn` : vos yeux (`mắt` + `bạn`, voir ci-dessus).
+- La créature n'est ni au-dessus ni au-dessous du joueur : cette hauteur des
+  yeux supprime le repère de taille et rend la rencontre plus intime.
+
+### `mặc dù sợ hãi` — malgré la peur
+
+- `mặc dù` : bien que, malgré (**purement vietnamien**). `sợ` : craindre ;
+  `hãi` : effrayer (natifs). `sợ hãi` : être effrayé.
+- La peur est ici ressentie directement, alors que le § 2 la nomme avec
+  `nỗi sợ` et en fait une présence qui suit les victimes.
+
+### `vẫn tiến lại gần` — malgré tout, s'approcher
+
+- `vẫn` : encore, toujours (**purement vietnamien**). `tiến` : avancer
+  (**sino-vietnamien `進`**). `lại` : particule de direction ou de retour
+  (native). `gần` : proche (natif). `tiến lại gần` : avancer vers, s'approcher.
+- `vẫn` marque la contradiction avec la peur : le joueur surmonte sa peur, ou
+  du moins avance avec elle. Ce pas vers les yeux prépare la confidence de Bagh.
+
+## 2. `campaign.panther.message` — les histoires qui tiennent les gens
+
+> Bạn không cần sợ đâu. Tôi chỉ nhìn thôi. Ở quanh đây, tôi đã thấy các pháp sư thôi miên người ta và nhốt họ vào những câu chuyện không hề có thật. Và trong những câu chuyện đó, ánh sáng cũng nguy hiểm không kém bóng tối — nó đã bị bóp méo, bị lợi dụng để che giấu những gì bóng tối che chở. Ánh sáng khiến họ nghi ngờ những gì sống trong bóng tối, cái khoảng trống mà chính họ có thể đã lấp đầy. Trong khoảng trống ấy, nỗi sợ len vào và đi theo họ ra ngoài, đến tận ban ngày.
+
+*Vous n'avez pas besoin d'avoir peur. Je me contente de regarder. Dans les
+environs, j'ai vu des mages hypnotiser les gens et les enfermer dans des
 histoires qui n'existent pas. Et dans ces histoires, la lumière est tout aussi
 dangereuse que l'ombre — on l'a trafiquée, utilisée pour cacher ce que
-l'obscurité abrite. Elle leur fait douter de ce qui vit dans les ténèbres, du
+l'obscurité abrite. La lumière leur fait douter de ce qui vit dans les ténèbres, du
 vide qu'ils auraient pu combler eux-mêmes. Dans ce vide, la peur s'insinue et
 les suit dehors, même en plein jour.*
 
-### `Ban đêm` — la nuit, de nuit
+### `Bạn không cần sợ đâu` — vous n'avez pas besoin d'avoir peur
 
-- `ban` : moment d'une journée (**purement vietnamien**). `đêm` : nuit
-  (native).
-- Voir `campaign.night.md` (`Ban đêm`), `campaign.elder.md` (`Ban đêm`) et
-  `campaign.soulbinder.md` (`vào ban đêm`). Bagh situe sa vision dans l'heure
-  la plus trouble du monde.
+- `bạn` : pronom d'adresse neutre, voir le § 1. `không cần` : ne pas avoir
+  besoin ; `sợ` : craindre ; `đâu` : particule finale qui adoucit la phrase.
+  Cette tournure de rassurance est **purement vietnamienne**.
+- Bagh parle ici directement au joueur, contrairement à la suite où il décrit
+  les victimes par `họ`. La particule `đâu` et l'absence de `ngươi` ou de `ta`
+  rendent cette ouverture calme et bienveillante, sans supériorité.
+
+### `Tôi chỉ nhìn thôi` — je me contente de regarder
+
+- `tôi` : première personne neutre ; `nhìn` : regarder ; `chỉ … thôi` : double
+  restriction signifiant « ne … que » (**purement vietnamiens**, voir `nhìn`
+  au § 1).
+- Bagh précise qu'il observe sans attaquer. Ce « ne … que » rassure le joueur
+  et installe le calme de la créature avant le récit plus inquiet qui suit.
+
+### `Ở quanh đây` — ici, dans les environs
+
+- `ở` : dans, à ; `quanh` : autour ; `đây` : ici (**purement vietnamiens**).
+- Le repère est désormais spatial plutôt que temporel : Bagh situe les faits
+  dans les environs au lieu d'ouvrir par `Ban đêm`. La nuit demeure dans
+  l'intro et dans la chute `đến tận ban ngày` ; voir `campaign.night.md`,
+  `campaign.elder.md` (`Ban đêm`) et `campaign.soulbinder.md` (`vào ban đêm`).
 
 ### `các pháp sư` — les mages
 
@@ -152,18 +226,18 @@ les suit dehors, même en plein jour.*
 ### `Nó` — elle, cela
 
 - Pronom anaphorique neutre renvoyant à `ánh sáng` (la lumière, ici traitée
-  comme une force). Deux phrases le prennent pour sujet (`nó đã bị bóp méo`,
-  puis `Nó khiến họ nghi ngờ`) : la lumière est un agent, presque un être.
-- L'usage de `Nó` pour une idée personnifiée est très courant en vietnamien :
-  c'est la lumière elle-même qui agit sur les esprits.
+  comme une force). Il est sujet de `nó đã bị bóp méo` ; la phrase suivante
+  reprend explicitement `Ánh sáng` comme sujet de `khiến`.
+- L'alternance `nó` → `Ánh sáng` lève toute ambiguïté sur l'auteur du doute :
+  ce n'est pas l'ombre, mais la lumière trafiquée qui agit sur les esprits.
 
 ### `khiến` — faire que, provoquer
 
 - **Purement vietnamien** (voir `campaign.intro.md`, `điều gì đó khiến bạn lo
   lắng`).
-- `Nó khiến họ nghi ngờ` = « elle les fait douter ». Le verbe introduit l'effet
-  mental de la lumière-hypnose, mais le sujet a changé : la victime n'est plus
-  un `bạn` (toi) interpellé, mais un `họ` collectif.
+- `Ánh sáng khiến họ nghi ngờ` = « la lumière les fait douter ». La lumière
+  est explicitement le sujet de cet effet mental, tandis que les victimes sont
+  désignées par le collectif `họ`, et non par le `bạn` interpellé au début.
 
 ### `họ` — eux, les gens
 

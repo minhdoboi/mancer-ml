@@ -16,7 +16,8 @@ type mode = Browse | Target of command list
 type history_entry = { player : player_id; card : card option; notes : note list }
 
 type hover =
-  | Hover_card of card * player_id * int option (* the creature's current max life, if it is on the board *)
+  | Hover_card of
+      card * player_id * int option (* current max life *) * slot_state option (* runtime attachments, on board *)
   | Hover_house of house
   | Hover_note of { title : string; body : string }
 
@@ -1055,10 +1056,7 @@ let draw_guide_flag r =
 (* Lightstaves: an Aura is shown as a coloured outline around its target and
    a small badge with the turns it has left.  The same badge sits on the greyed
    out card in hand, so the player can read the duration without hovering. *)
-let auras_on_slot (state : game_state) slot_id =
-  Array.to_list state.players
-  |> List.concat_map (fun p -> Lightstave.auras p)
-  |> List.filter (fun (a : aura_state) -> a.au_target = slot_id)
+let auras_on_slot (state : game_state) slot_id = Hover_details.auras_on_slot state slot_id
 
 let aura_badge r i (a : aura_state) =
   let rgba_for a =
@@ -1412,7 +1410,8 @@ let draw_slot ui pid num =
            if fade < 0.999 || eating then draw_slot_well r;
            let c = st.card.c_card in
            let active_auras = auras_on_slot (view ui) st.slot_id in
-           if fade >= 0.999 && inside r then ui.hover <- Some (Hover_card (c, pid, Some st.max_life));
+           if fade >= 0.999 && inside r then
+             ui.hover <- Some (Hover_card (c, pid, Some st.max_life, Some st));
            let life_color = if st.life < st.max_life then gold else life_ok in
            let shake_x, shake_y = Fx.slot_offset pid num in
            let r = { r with x = r.x +. shake_x; y = r.y +. attack_offset ui pid num +. shake_y } in
@@ -1700,8 +1699,11 @@ let draw_player_bar ui pid =
   let tx = x +. portrait_size +. 8. in
   let p = (view ui).players.(pid) in
   let life = string_of_int p.ps_life in
-  (* Low life reads yellow, so the danger is visible at a glance. *)
-  let life_color = if p.ps_life <= 15 then gold else fg in
+  (* Warn in red below an Envoy's card-specific damage-death threshold.
+     Otherwise low life reads yellow, as before. *)
+  let life_color =
+    if Envoys.life_label_warning p then red else if p.ps_life <= 15 then gold else fg
+  in
   draw_label_plate ~font:bold ~size:22. ~color:life_color tx (y +. 8.) life;
   (* Meteomancer: the Called Element symbol sits beside the life total. *)
   draw_element_badge ui pid (tx +. text_w ~font:bold 22. life +. 10.) (y +. 7.);
@@ -1816,6 +1818,32 @@ let draw_board ui =
        List.map
          (fun pid -> (pid, (fx_layout ui).life pid, portrait_size /. 2.))
          [ opponent; owner ]);
+  (* Creeping Plant's vines belong to opposing slots, including empty ones.
+     Read the displayed state so growth, movement, resets and death all update
+     the persistent stems without a separate cast effect. *)
+  let fl = fx_layout ui in
+  Fx.set_vine_links
+    (List.concat_map
+       (fun pid ->
+         let p = (view ui).players.(pid) in
+         List.concat_map
+           (fun plant_num ->
+             match p.ps_slots.(plant_num) with
+             | Some st when st.card.c_card.key = "envoys.creepingplant" -> (
+                 match st.data with
+                 | Envoy_vines (_, touched) ->
+                     List.map
+                       (fun target_num ->
+                         {
+                           Fx.vine_key = (pid, st.slot_id, target_num);
+                           vine_from = fl.slot_center pid plant_num;
+                           vine_to = fl.slot_center (other pid) target_num;
+                         })
+                       touched
+                 | _ -> [])
+             | _ -> [])
+           base_slot_list)
+       [ opponent; owner ]);
   draw_player_bar ui opponent;
   List.iter (fun n -> draw_slot ui opponent n) base_slot_list;
   List.iter (fun n -> draw_slot ui owner n) base_slot_list;
@@ -1949,7 +1977,7 @@ let draw_hand_at ui pid ~cards_y ~header_y =
               if not turn_on then fill ~round:0.08 r (rgba 168 168 178 125);
               if is_selected then Fx.draw_sel ~x:r.x ~y:r.y ~w:r.w ~h:r.h;
               if inside r then (
-                ui.hover <- Some (Hover_card (c, pid, None));
+                ui.hover <- Some (Hover_card (c, pid, None, None));
                 if pid = opponent then ui.hover_opp <- true);
               if active then on_click r (fun () -> pick_card ui cd hd)))
         hd.phd_cards)
@@ -2034,10 +2062,12 @@ let draw_preview ui =
   | None -> ()
   | Some (Hover_house h) -> draw_note_preview ~x ~w ~y ~pad ~title:(house_title h) ~body:(house_blurb h)
   | Some (Hover_note { title; body }) -> draw_note_preview ~x ~w ~y ~pad ~title ~body
-  | Some (Hover_card (c, pid, max_life)) ->
+  | Some (Hover_card (c, pid, max_life, state)) ->
       let art_s = if c.is_spell || c.is_aura then 130. else 120. in
       let title_size = 20. and sub_size = 16. and desc_size = 18. in
       let title_lh = 24. and desc_lh = 22. in
+      let extra_title_size = 16. and extra_desc_size = 15. in
+      let extra_title_lh = 19. and extra_desc_lh = 18. in
       let title, subtitle, desc_text = card_preview_bits ~state:(view ui) ~player:pid ?max_life c in
       let info_w = Float.max 80. (w -. art_s -. (pad *. 3.)) in
       let title_lines = List.filteri (fun i _ -> i < 2) (wrap ~font:bold title_size info_w title) in
@@ -2045,10 +2075,40 @@ let draw_preview ui =
         if desc_text = "" then []
         else List.filteri (fun i _ -> i < 8) (wrap desc_size (w -. (pad *. 2.)) desc_text)
       in
+      (* Icons show that a wielder mark, Aura, or cloned effect is present;
+         these sections explain the actual attached card underneath the normal
+         rules text.  Hand and history previews have no runtime slot state. *)
+      let extras =
+        match state with
+        | None -> []
+        | Some st ->
+            Hover_details.supplementary_cards (view ui) st
+            |> List.map (fun related ->
+                   let extra_title = Printf.sprintf "%s (%d)" (Assets.card_name related) related.cost in
+                   let body = Assets.describe ~state:(view ui) ~player:pid related in
+                   let body = if body = related.description then "" else body in
+                   let titles =
+                     List.filteri (fun i _ -> i < 2)
+                       (wrap ~font:bold extra_title_size (w -. (pad *. 2.)) extra_title)
+                   in
+                   let bodies =
+                     if body = "" then [] else wrap extra_desc_size (w -. (pad *. 2.)) body
+                   in
+                   (titles, bodies))
+      in
+      let extra_height (titles, bodies) =
+        10.
+        +. (float (List.length titles) *. extra_title_lh)
+        +. if bodies = [] then 8. else 4. +. (float (List.length bodies) *. extra_desc_lh) +. 8.
+      in
+      let extras_h = List.fold_left (fun h extra -> h +. extra_height extra) 0. extras in
       let info_h = (float (List.length title_lines) *. title_lh) +. 6. +. sub_size in
       let header_h = Float.max art_s info_h in
       let desc_h = if desc_lines = [] then 0. else 8. +. (float (List.length desc_lines) *. desc_lh) in
-      let box_h = pad +. header_h +. desc_h +. pad in
+      let box_h = pad +. header_h +. desc_h +. extras_h +. pad in
+      (* Additional rules can make the panel taller than the hand-aligned
+         original.  Keep it on screen rather than clipping the new text. *)
+      let y = Float.max 8. (Float.min y (vh -. box_h -. 8.)) in
       let box = rect x y w box_h in
       fill ~round:0.04 box (rgba 0 0 0 90);
       let art = rect (x +. pad) (y +. pad) art_s art_s in
@@ -2061,7 +2121,25 @@ let draw_preview ui =
       text ~size:sub_size ~color:muted tx sub_y subtitle;
       List.iteri
         (fun i l -> text ~size:desc_size (x +. pad) (y +. pad +. header_h +. 8. +. (float i *. desc_lh)) l)
-        desc_lines
+        desc_lines;
+      let extra_y = ref (y +. pad +. header_h +. desc_h) in
+      List.iter
+        (fun (titles, bodies) ->
+          let ey = !extra_y in
+          fill ~round:0. (rect (x +. pad) (ey +. 2.) (w -. (pad *. 2.)) 1.) line;
+          let ty = ey +. 10. in
+          List.iteri
+            (fun i l ->
+              text ~font:bold ~size:extra_title_size ~color:accent (x +. pad)
+                (ty +. (float i *. extra_title_lh)) l)
+            titles;
+          let body_y = ty +. (float (List.length titles) *. extra_title_lh) +. 4. in
+          List.iteri
+            (fun i l ->
+              text ~size:extra_desc_size (x +. pad) (body_y +. (float i *. extra_desc_lh)) l)
+            bodies;
+          extra_y := ey +. extra_height (titles, bodies))
+        extras
 
 (* The flavour lines a play produced.  Each line is an i18n template whose
    arguments are i18n keys (usually card names) the front end resolves too;
@@ -2192,7 +2270,7 @@ let draw_last_played ui =
       if inside r && not on_arrow then hovering := true;
       (match lp.card with
       | Some c ->
-          if inside r && not on_arrow then ui.hover <- Some (Hover_card (c, lp.player, None));
+          if inside r && not on_arrow then ui.hover <- Some (Hover_card (c, lp.player, None, None));
           draw_card_art
             (rect (r.x +. 6.) (r.y +. ((r.h -. panel_art) /. 2.)) panel_art panel_art)
             c;
@@ -2225,7 +2303,7 @@ let draw_spell_shows ui =
         let r = spell_show_rect ui in
         if inside r then (
           hovering := true;
-          ui.hover <- Some (Hover_card (s.ss_card, s.ss_player, None)));
+          ui.hover <- Some (Hover_card (s.ss_card, s.ss_player, None, None)));
         match card_texture s.ss_card with Some t -> image_circle t r | None -> fill ~round:0.5 r panel_hi))
     ui.spell_shows
 

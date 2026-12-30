@@ -35,6 +35,8 @@ type meeting = {
   choices : choice list;
   intro : bool;
       (** the meeting opens with a narration ([campaign.<id>.intro]) shown before the portrait card *)
+  intro_image : string option;
+      (** optional picture for the intro narration ([campaign/<name>.jpg|png]); [None] shows no picture *)
   outro : bool;
       (** the meeting ends with a narration ([campaign.<id>.outro]) shown after the portrait card, before
           the node completes *)

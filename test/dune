@@ -186,6 +186,11 @@
  (libraries mancer support alcotest))
 
 (test
+ (name hover_details)
+ (modules hover_details)
+ (libraries mancer support alcotest))
+
+(test
  (name beastlord)
  (modules beastlord)
  (libraries mancer support alcotest))
@@ -213,6 +218,11 @@
 (test
  (name elitesoldiers)
  (modules elitesoldiers)
+ (libraries mancer support alcotest))
+
+(test
+ (name envoys)
+ (modules envoys)
  (libraries mancer support alcotest))
 
 (test

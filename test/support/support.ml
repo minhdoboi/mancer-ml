@@ -60,6 +60,7 @@ let all_houses =
     Technomage.house;
     Plaguebringer.house;
     Elitesoldiers.house;
+    Envoys.house;
   ]
 
 let init_all_houses () =
@@ -116,7 +117,8 @@ let init_all_houses () =
   Game.init_cards ~cost_fn:Chaospriest.cost_fn Chaospriest.house;
   Game.init_cards ~cost_fn:Technomage.cost_fn Technomage.house;
   Game.init_cards Plaguebringer.house;
-  Game.init_cards Elitesoldiers.house
+  Game.init_cards Elitesoldiers.house;
+  Game.init_cards Envoys.house
 
 let card_by_key key =
   all_houses

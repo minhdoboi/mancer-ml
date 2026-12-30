@@ -299,8 +299,13 @@ let simulate ?rng (desc : game_desc) (state : game_state) pid cmd =
         Player.submit p cmd;
         Array.iter Player.flush u.player_updates;
         match Player.pop_transition p with
-        | Some (Wait_player (n, _)) -> next := n
+        | Some (Wait_player (n, name)) ->
+            (* Match Session.drain: simulations must expose the same named
+               phase to command filtering as the live game does. *)
+            (Updater.player u n).pstate.ps_phase <- name;
+            next := n
         | None ->
+            p.pstate.ps_phase <- None;
             Player.run_slots p;
             if Option.is_none (Updater.ended u) then (
               Player.apply_effects p On_end_turn;

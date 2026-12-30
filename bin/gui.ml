@@ -576,7 +576,7 @@ let () =
         Fx.Hover.draw ();
         (match log_entry ui with
         | Some { card = Some c; player; _ } when inside (last_played_panel_rect ui) ->
-            ui.hover <- Some (Hover_card (c, player, None))
+            ui.hover <- Some (Hover_card (c, player, None, None))
         | _ -> ());
         (* New picks houses from the settings dialog (or the prefs it already
            persisted). Restart and switch keep this fight's resolved pair. *)

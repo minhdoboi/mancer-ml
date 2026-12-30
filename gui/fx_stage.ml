@@ -215,6 +215,24 @@ let for_spell layout (c : command) =
           let others = Array.init (nb_slots - 1) (fun i -> bases.(if i < n then i else i + 1)) in
           recipe ~duration:1.7 ~blocking:true (fun ~start -> spawn_inferno ~target:bases.(n) ~others ~start))
         c.cmd_input
+  | "envoys.hellpotion" ->
+      (* Blink the healed card, then throw red ray-particles from it to every
+         other occupied slot on both sides. *)
+      Option.bind c.cmd_input (fun n ->
+          Option.map
+            (fun pid ->
+              let at = layout.slot_center pid n in
+              let targets =
+                [ player; other ]
+                |> List.concat_map (fun side ->
+                       layout.occupied side
+                       |> List.filter (fun m -> side <> pid || m <> n)
+                       |> List.map (layout.slot_center side))
+                |> Array.of_list
+              in
+              recipe ~duration:(hell_potion_duration targets) ~blocking:true (fun ~start ->
+                  spawn_hell_potion ~at ~targets ~start))
+            (Table.target_side c))
   | "disciples.madden" ->
       let foe_occ = layout.occupied other in
       let foe_row = slots_of other layout.slot_center in
@@ -765,6 +783,37 @@ let mana_arcs ~from_ ~links =
 
 let for_ability layout ~kind ~player ~num ~target =
   match kind with
+  | "envoys.acolyte" ->
+      (* Acolyte has only two endpoints.  Collapsing Messenger's source and
+         middle spots onto Acolyte leaves one green healing link. *)
+      Option.map
+        (fun (tp, tn) ->
+          let acolyte = layout.slot_center player num in
+          recipe ~duration:messenger_link_duration ~blocking:true (fun ~start ->
+              spawn_messenger_link ~green:true ~red:false ~source:acolyte ~messenger:acolyte
+                ~target:(layout.slot_center tp tn) ~start))
+        target
+  | kind when String.starts_with ~prefix:"envoys.messenger." kind ->
+      (* The suffix is the creature at the other end of the link; [num] is
+         Messenger.  Attacks lend a friendly creature's attack in white;
+         reflections come from the opposite creature and burn red.  Both block
+         so a lethal target remains visible until its link has played. *)
+      let red = String.starts_with ~prefix:"envoys.messenger.reflect." kind in
+      let source =
+        match List.rev (String.split_on_char '.' kind) with
+        | n :: _ -> int_of_string_opt n
+        | [] -> None
+      in
+      Option.bind source (fun source_num ->
+          Option.map
+            (fun (tp, tn) ->
+              let messenger = layout.slot_center player num in
+              let source_player = if red then other player else player in
+              recipe ~duration:messenger_link_duration ~blocking:true (fun ~start ->
+                  spawn_messenger_link ~green:false ~red
+                    ~source:(layout.slot_center source_player source_num) ~messenger
+                    ~target:(layout.slot_center tp tn) ~start))
+            target)
   | "paganist.flood" ->
       (* only creatures take the flood, so only creatures get splashed *)
       let foe = other player in

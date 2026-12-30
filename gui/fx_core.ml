@@ -389,6 +389,107 @@ let update_frost () =
       if live k then Some (p, h, l) else if l -. (dt /. 0.9) <= 0. then None else Some (p, h, l -. (dt /. 0.9)))
     frost_levels
 
+(* Creeping Plant: one persistent, animated stem per opposing slot its vines
+   have reached. The board refreshes the links from [Envoy_vines] every frame;
+   levels ease new growth in and retract stems whose slots are no longer touched. *)
+type vine_link = {
+  vine_key : player_id * int * int;  (* plant owner, plant slot id, opposing slot *)
+  vine_from : spot;
+  vine_to : spot;
+}
+
+let vine_links : vine_link list ref = ref []
+let vine_levels : ((player_id * int * int), spot * spot * float) Hashtbl.t = Hashtbl.create 8
+
+let update_vines () =
+  let dt = Float.min 0.1 (R.get_frame_time ()) in
+  List.iter
+    (fun link ->
+      let key = link.vine_key in
+      let level =
+        match Hashtbl.find_opt vine_levels key with Some (_, _, level) -> level | None -> 0.
+      in
+      Hashtbl.replace vine_levels key
+        (link.vine_from, link.vine_to, Float.min 1. (level +. (dt /. 0.45))))
+    !vine_links;
+  let live key = List.exists (fun link -> link.vine_key = key) !vine_links in
+  Hashtbl.filter_map_inplace
+    (fun key (from_, to_, level) ->
+      if live key then Some (from_, to_, level)
+      else
+        let next = level -. (dt /. 0.3) in
+        if next <= 0. then None else Some (from_, to_, next))
+    vine_levels
+
+(* Stop at the card boundary rather than painting a stem across the artwork. *)
+let vine_edge (center : spot) (toward : spot) =
+  let dx = toward.x -. center.x and dy = toward.y -. center.y in
+  let tx = if Float.abs dx > 0.001 then 46. /. Float.abs dx else infinity in
+  let ty = if Float.abs dy > 0.001 then 52. /. Float.abs dy else infinity in
+  let t = Float.min 1. (Float.min tx ty) in
+  { x = center.x +. (dx *. t); y = center.y +. (dy *. t) }
+
+let draw_creeping_vine ~from_ ~to_ ~seed ~age ~level =
+  let level = clamp01 level in
+  if level > 0.01 then (
+    let src = vine_edge from_ to_ and dst = vine_edge to_ from_ in
+    let dx = dst.x -. src.x and dy = dst.y -. src.y in
+    let len = Float.max 1. (hypot dx dy) in
+    let px = -.dy /. len and py = dx /. len in
+    let bend =
+      ((noise seed 11 29 -. 0.5) *. 38.)
+      +. (sin ((age *. 1.6) +. (float seed *. 0.13)) *. 3.)
+    in
+    let control =
+      {
+        x = ((src.x +. dst.x) /. 2.) +. (px *. bend);
+        y = ((src.y +. dst.y) /. 2.) +. (py *. bend);
+      }
+    in
+    let at t =
+      let u = 1. -. t in
+      {
+        x = (u *. u *. src.x) +. (2. *. u *. t *. control.x) +. (t *. t *. dst.x);
+        y = (u *. u *. src.y) +. (2. *. u *. t *. control.y) +. (t *. t *. dst.y);
+      }
+    in
+    let grow = ease_out level in
+    let fade = clamp01 (level *. 1.8) in
+    let steps = 32 in
+    let previous = ref (at 0.) in
+    for j = 1 to steps do
+      let portion = float j /. float steps in
+      let t = grow *. portion in
+      let q = at t in
+      let p = !previous in
+      let thickness = 4.2 -. (1.8 *. portion) in
+      line p.x p.y q.x q.y thickness (rgb 0.035 0.12 0.055 (fade *. 0.9));
+      line p.x p.y q.x q.y (thickness *. 0.48) (rgb 0.2 0.58 0.22 (fade *. 0.95));
+      line p.x p.y q.x q.y 0.65 (rgb 0.62 0.95 0.38 (fade *. 0.55));
+      previous := q
+    done;
+    List.iteri
+      (fun i t ->
+        if grow > t then (
+          let q = at t and ahead = at (Float.min 1. (t +. 0.03)) in
+          let ang = Float.atan2 (ahead.y -. q.y) (ahead.x -. q.x) in
+          let dx = cos ang and dy = sin ang in
+          let side = if i mod 2 = 0 then 1. else -1. in
+          let lx = -.dy *. side and ly = dx *. side in
+          let size = 5.5 in
+          let tip_x = q.x +. (dx *. 2.) +. (lx *. size) in
+          let tip_y = q.y +. (dy *. 2.) +. (ly *. size) in
+          tri q.x q.y
+            (q.x +. (dx *. 4.)) (q.y +. (dy *. 4.))
+            tip_x tip_y (rgb 0.12 0.4 0.14 (fade *. 0.95));
+          line q.x q.y tip_x tip_y 0.7 (rgb 0.62 0.9 0.34 (fade *. 0.7))))
+      [ 0.25; 0.5; 0.75 ];
+    circle src.x src.y 2.5 (rgb 0.16 0.45 0.17 (fade *. 0.9));
+    if grow > 0.98 then
+      let pulse = 0.5 +. (0.5 *. sin ((age *. 3.) +. float seed)) in
+      circle dst.x dst.y (2.2 +. pulse)
+        (rgb 0.65 0.95 0.35 (fade *. (0.45 +. (0.3 *. pulse)))))
+
 (* Spots where a lasting Energetic Vortex hangs; the board refreshes them every frame. *)
 let vortex_spots : (spot * float) list ref = ref []
 
@@ -419,6 +520,11 @@ let draw_all ~now =
   Hashtbl.iter (fun _ (p, r, l) -> draw_pentagram p.x p.y r now l) trap_levels;
   update_frost ();
   Hashtbl.iter (fun _ (p, h, l) -> draw_frost p.x p.y h now l) frost_levels;
+  update_vines ();
+  Hashtbl.iter
+    (fun (pid, id, n) (from_, to_, level) ->
+      draw_creeping_vine ~from_ ~to_ ~seed:((id * 73) + (n * 19) + (pid * 11)) ~age:now ~level)
+    vine_levels;
   run_layer ~now active
 
 let mk ?(under = false) ~start ~duration draw = { start; duration; under; draw }
@@ -795,6 +901,8 @@ let clear () =
   trap_spots := [];
   Hashtbl.reset frost_levels;
   frost_spots := [];
+  vine_links := [];
+  Hashtbl.reset vine_levels;
   Hashtbl.reset dissolve_marks;
   Hashtbl.reset petrify_marks;
   scroll_y := 0.;
@@ -1171,3 +1279,133 @@ let spawn_style look ~own ~foe ~own_life ~foe_life ~target ~start =
       if fade > 0.02 then
         let paint () = draw_style look ~own ~foe ~own_life ~foe_life ~target ~age fade in
         if additive_style look.style then additive paint else paint ())
+
+(* Envoys — Hell Potion: the healed card blinks white-gold twice, then sends
+   three short red ray-particles to every other occupied slot. The particles
+   travel rather than forming persistent beams, and each arrival bursts red. *)
+let hell_potion_ray_delay = 0.38
+let hell_potion_ray_step = 0.04
+let hell_potion_ray_flight = 0.38
+let hell_potion_impact = 0.28
+
+let hell_potion_duration targets =
+  match Array.length targets with
+  | 0 -> 0.55
+  | n ->
+      hell_potion_ray_delay +. (float (n - 1) *. hell_potion_ray_step)
+      +. hell_potion_ray_flight +. hell_potion_impact +. 0.12
+
+let spawn_hell_potion ~at ~targets ~start =
+  let duration = hell_potion_duration targets in
+  mk ~start ~duration (fun ~age ->
+      let fade = Float.min 1. ((duration -. age) /. 0.18) in
+      if fade > 0.02 then
+        additive (fun () ->
+            (* Two soft blinks light the whole card, not just a point above it. *)
+            let blink =
+              if age < 0.16 then sin (Float.pi *. clamp01 (age /. 0.16))
+              else if age >= 0.20 && age < hell_potion_ray_delay then
+                sin (Float.pi *. (age -. 0.20) /. (hell_potion_ray_delay -. 0.20))
+              else 0.
+            in
+            if blink > 0.01 then (
+              rect (at.x -. 45.) (at.y -. 51.) 90. 102. (rgb 1. 0.95 0.65 (blink *. 0.2));
+              circle at.x at.y 36. (rgb 1. 0.8 0.25 (blink *. 0.14));
+              circle at.x at.y 20. (rgb 1. 0.92 0.5 (blink *. 0.28));
+              circle at.x at.y 8. (rgb 1. 0.99 0.86 (blink *. 0.72)));
+            Array.iteri
+              (fun id to_ ->
+                let t = age -. (hell_potion_ray_delay +. (float id *. hell_potion_ray_step)) in
+                let dx = to_.x -. at.x and dy = to_.y -. at.y in
+                let span = Float.max 1. (hypot dx dy) in
+                let ux = dx /. span and uy = dy /. span in
+                let nx = -.uy and ny = ux in
+                for k = 0 to 2 do
+                  let local = t -. (float k *. 0.055) in
+                  if local >= 0. && local < hell_potion_ray_flight then (
+                    let u = local /. hell_potion_ray_flight in
+                    let tail = Float.max 0. (u -. 0.2) in
+                    let point p =
+                      let spread = (float k -. 1.) *. 4. *. sin (Float.pi *. p) in
+                      (at.x +. (dx *. p) +. (nx *. spread), at.y +. (dy *. p) +. (ny *. spread))
+                    in
+                    let x, y = point u in
+                    let tx, ty = point tail in
+                    let a = fade *. (1. -. (u *. 0.2)) in
+                    line tx ty x y 6. (rgb 1. 0.015 0.01 (a *. 0.18));
+                    line tx ty x y 2.4 (rgb 1. 0.06 0.025 (a *. 0.7));
+                    line tx ty x y 0.9 (rgb 1. 0.38 0.22 (a *. 0.95));
+                    circle x y 5. (rgb 1. 0.03 0.015 (a *. 0.22));
+                    circle x y 2.4 (rgb 1. 0.12 0.05 (a *. 0.85));
+                    circle x y 1.1 (rgb 1. 0.48 0.3 (a *. 0.9)))
+                done;
+                let hit = (t -. hell_potion_ray_flight) /. hell_potion_impact in
+                if t >= hell_potion_ray_flight && hit < 1. then (
+                  let a = (1. -. hit) *. fade in
+                  circle to_.x to_.y (4. +. (hit *. 18.)) (rgb 1. 0.04 0.02 (a *. 0.45));
+                  for j = 0 to 5 do
+                    let angle = float j *. (Float.pi *. 2. /. 6.) +. (noise id j 3 *. 0.4) in
+                    let r0 = 3. +. (hit *. 12.) in
+                    line
+                      (to_.x +. (cos angle *. r0))
+                      (to_.y +. (sin angle *. r0))
+                      (to_.x +. (cos angle *. (r0 +. 7.)))
+                      (to_.y +. (sin angle *. (r0 +. 7.)))
+                      1.5 (rgb 1. 0.16 0.06 (a *. 0.75))
+                  done))
+              targets))
+
+(* Envoys — Messenger: both links appear at full length immediately, then
+   the connected cards blink once.  A friendly attack is white, the reverse
+   reflection is red, and Acolyte's healing link is green.  Unlike Zen Focus's
+   repeated 1.2 s lens, this is one short 0.45 s flash.  The source slot comes
+   from the ability event, not from the board's possibly newer snapshot.  The
+   recipe blocks so the flash finishes before a lethal target disappears. *)
+let messenger_link_duration = 0.45
+
+let spawn_messenger_link ~green ~red ~source ~messenger ~target ~start =
+  let duration = messenger_link_duration in
+  let same_spot a b = a.x = b.x && a.y = b.y in
+  let cards =
+    if same_spot source messenger then [ messenger; target ]
+    else if same_spot messenger target then [ source; messenger ]
+    else [ source; messenger; target ]
+  in
+  let color alpha =
+    if green then rgb 0.2 1. 0.35 alpha
+    else if red then rgb 1. 0.025 0.015 alpha
+    else rgb 1. 1. 1. alpha
+  in
+  mk ~start ~duration (fun ~age ->
+      (* One sine lobe is exactly one blink: no repeated Focus-style pulsing. *)
+      let blink = sin (Float.pi *. clamp01 (age /. duration)) in
+      let link_fade =
+        Float.min 1. (age /. 0.03) *. Float.min 1. ((duration -. age) /. 0.12)
+      in
+      if blink > 0.01 || link_fade > 0.01 then
+        additive (fun () ->
+            let link_alpha = link_fade *. (0.65 +. (0.35 *. blink)) in
+            let link ~from_ ~to_ =
+              if not (same_spot from_ to_) then (
+                line from_.x from_.y to_.x to_.y 6. (color (link_alpha *. 0.12));
+                line from_.x from_.y to_.x to_.y 2.4 (color (link_alpha *. 0.5));
+                line from_.x from_.y to_.x to_.y 1. (color (link_alpha *. 0.95)))
+            in
+            (* No growth or stagger: the two directions are visible together. *)
+            link ~from_:source ~to_:messenger;
+            link ~from_:target ~to_:messenger;
+            List.iter
+              (fun at ->
+                let x0 = at.x -. 44. and x1 = at.x +. 44. in
+                let y0 = at.y -. 50. and y1 = at.y +. 50. in
+                rect x0 y0 88. 100. (color (blink *. 0.18));
+                let edge thick alpha =
+                  let c = color (blink *. alpha) in
+                  line x0 y0 x1 y0 thick c;
+                  line x1 y0 x1 y1 thick c;
+                  line x1 y1 x0 y1 thick c;
+                  line x0 y1 x0 y0 thick c
+                in
+                edge 5. 0.18;
+                edge 2. 0.9)
+              cards))

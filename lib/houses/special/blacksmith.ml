@@ -103,7 +103,7 @@ let set_run_attack slot ra =
   Slot.update slot (fun st ->
       let body = { st.card.c_body with b_run_attack = ra } in
       let card = { st.card.c_card with creature_body = Some body } in
-      { st with card = { c_card = card; c_body = body } })
+      { st with card = { st.card with c_card = card; c_body = body } })
 
 let add_on_turn slot f =
   Slot.update slot (fun st ->
@@ -590,6 +590,24 @@ let cards =
   ]
 
 let () = spell_cards := List.map (fun (c : card) -> (c.key, c)) cards
+
+(* The mark is the runtime attachment; the spell card owns the rules text the
+   hover preview should explain.  Non-Blacksmith marks (for example Zen's)
+   deliberately have no spell card here. *)
+let spell_of_mark key =
+  let spell_key =
+    match key with
+    | k when k = mark_spear -> Some "blacksmith.mithrilspear"
+    | k when k = mark_bow -> Some "blacksmith.mithrilbow"
+    | k when k = mark_shield -> Some "blacksmith.mithrilshield"
+    | k when k = mark_hat -> Some "blacksmith.wizardshat"
+    | k when k = mark_chariot -> Some "blacksmith.flyingchariot"
+    | k when k = mark_cloak_dagger -> Some "blacksmith.cloakanddagger"
+    | k when k = mark_excalibur -> Some "blacksmith.excalibur"
+    | k when k = mark_gauntlet -> Some "blacksmith.barguliangauntlet"
+    | _ -> None
+  in
+  Option.bind spell_key (fun key -> List.assoc_opt key !spell_cards)
 
 let house =
   special_house ~key:"blacksmith" ~id:house_id

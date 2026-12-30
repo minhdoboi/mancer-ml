@@ -91,6 +91,7 @@ let woman_portraits =
     "diviner-f";
     (* campaign characters *)
     "catwoman";
+    "envoys";
     "chronomaster";
     "colors";
     "deer";
@@ -190,7 +191,7 @@ let house_groups =
       ("CyberneticPony", [ "battlemage" ]);
       ("panderson", [ "chronomaster" ]);
       ("garcia1000", [ "Dudes"; "Troopers" ]);
-      ("badsleep", [ "junk"; "disciples"; "snowblood"; "warp"; "zen" ]);
+      ("badsleep", [ "junk"; "disciples"; "snowblood"; "warp"; "zen"; "envoys" ]);
       ("Floofy", [ "emotion" ]);
       ("Zannoland", [ "paganist" ]);
       ("bZanno", [ "blacksmith" ]);

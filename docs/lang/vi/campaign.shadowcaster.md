@@ -7,8 +7,9 @@ lumière : les ténèbres ne sont pas ici une menace mais une **créance**. Le
 vocabulaire est celui du prêt et du recouvrement, appliqué à `ánh sáng`.
 
 **Ton.** Veyra dit `ta` et `ngươi`, avec la voix d'une créancière patiente :
-elle ne hait pas le joueur, elle vient récupérer son bien. Son nom,
-*Nightcall*, prévient déjà — c'est celle qui appelle la nuit. Le nom de la
+elle ne hait pas le joueur, elle vient récupérer son bien. Son `chúng ta hãy`
+inclusif associe même le débiteur à l'opération. Son nom, *Nightcall*, prévient
+déjà — c'est celle qui appelle la nuit. Le nom de la
 maison, **Người triệu hồi bóng tối**, est bâti sur `triệu hồi` (`召` +
 `回`, « convoquer, rappeler ») et sur `bóng tối` (« les ténèbres », voir
 `campaign.lightstave.md`, `campaign.darkpriest.md`, `campaign.panther.md`) :
@@ -18,10 +19,11 @@ celle qui **rappelle** l'obscurité, comme on rappelle une dette.
 
 ## 1. `message` — la lumière comme un prêt
 
-> Ánh sáng là khoản vay, và ngươi đã dùng sai. Ta đang đòi. Đứng yên - việc này không mất lâu.
+> Ánh sáng là khoản vay, và ngươi đã dùng sai. Ta đang đòi. Chúng ta hãy lấp đầy nó bằng bóng tối để mắt ngươi thích nghi. Đứng yên - việc này không mất lâu.
 
-*La lumière est un prêt, et tu l'as mal employée. Je le réclame. Reste immobile
-— cela ne prendra pas longtemps.*
+*La lumière est un prêt, et tu l'as mal employée. Je le réclame. Remplissons-la
+de ténèbres pour que tes yeux s'y habituent. Reste immobile — cela ne prendra
+pas longtemps.*
 
 ### `Ánh sáng` — la lumière
 
@@ -58,6 +60,27 @@ celle qui **rappelle** l'obscurité, comme on rappelle une dette.
   `campaign.soulbinder.md`). `đang` : marqueur du présent progressif.
 - `Ta đang đòi` = « je suis en train de réclamer ». Le présent progressif est
   le plus menaçant : le recouvrement a **commencé**, la phrase le constate.
+
+### `Chúng ta hãy lấp đầy nó bằng bóng tối` — remplissons-la de ténèbres
+
+- `chúng ta` : « nous » inclusif (Veyra et le joueur), contrairement à
+  `chúng tôi` qui exclut l'interlocuteur ; `hãy` : marqueur hortatif ; `nó` :
+  reprise de `ánh sáng` ; `bằng` : au moyen de (**purement vietnamiens**).
+  `lấp đầy` : remplir (`lấp` : combler + `đầy` : plein, natifs ; voir
+  `campaign.panther.md`). `bóng tối` est défini au § 2.
+- L'inclusif associe le joueur à l'opération qu'il subit : Veyra ne se contente
+  pas de reprendre la lumière, elle le fait participer à sa propre conversion à
+  l'obscurité.
+
+### `để mắt ngươi thích nghi` — pour que tes yeux s'habituent
+
+- `để` : marque du but (**purement vietnamien**). `mắt` : œil (natif, voir
+  `campaign.panther.md`) et `ngươi` : pronom d'adresse de Veyra. `thích nghi` :
+  s'adapter (**sino-vietnamien `適宜`** : `thích` 適 « convenir » + `nghi` 宜
+  « approprié »).
+- Le registre presque technique prolonge la métaphore comptable : l'obscurité
+  n'est pas seulement une menace, c'est un traitement que les yeux devront
+  accepter.
 
 ### `Đứng yên` — reste immobile
 

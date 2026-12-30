@@ -615,16 +615,15 @@ let draw_campaign (camp : campaign_ui) =
           match n.meeting with
           | None -> camp.dlg <- Camp_none
           | Some m when intro && m.intro ->
+              let title = Assets.text ("campaign." ^ n.id ^ ".name") in
+              let body = Assets.text ("campaign." ^ n.id ^ ".intro") in
+              let voice = Some ("campaign." ^ n.id ^ ".intro") in
+              let button = Assets.text "campaign.next" in
+              let ack () = camp.dlg <- Camp_meeting (n, false) in
               camp.dlg <-
-                Camp_note
-                  {
-                    title = Assets.text ("campaign." ^ n.id ^ ".name");
-                    body = Assets.text ("campaign." ^ n.id ^ ".intro");
-                    portrait = None;
-                    voice = Some ("campaign." ^ n.id ^ ".intro");
-                    button = Assets.text "campaign.next";
-                    ack = (fun () -> camp.dlg <- Camp_meeting (n, false));
-                  }
+                (match m.intro_image with
+                | Some image -> Camp_scene { image; title; body; voice; button; ack }
+                | None -> Camp_note { title; body; portrait = None; voice; button; ack })
           | Some m ->
               let choices =
                 match m.choices with

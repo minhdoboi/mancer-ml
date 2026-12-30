@@ -72,6 +72,7 @@ let specials =
     Technomage.house;
     Plaguebringer.house;
     Elitesoldiers.house;
+    Envoys.house;
   ]
 
 let all = standard_basics @ specials
@@ -133,7 +134,8 @@ let init () =
   Game.init_cards ~cost_fn:Barbarians.cost_fn Barbarians.house;
   Game.init_cards ~cost_fn:Technomage.cost_fn Technomage.house;
   Game.init_cards Plaguebringer.house;
-  Game.init_cards Elitesoldiers.house
+  Game.init_cards Elitesoldiers.house;
+  Game.init_cards Envoys.house
 
 let create houses = { houses }
 let default () = create all

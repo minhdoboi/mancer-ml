@@ -83,7 +83,7 @@ frappe le tambour, et tu verras qu'elles ne craignent nullement les éléments.*
 - `ta` : moi (voir `campaign.shaman.md`). `đánh` : frapper, battre
   (**purement vietnamien**). `trống` : tambour (**purement vietnamien**).
 - Homographie à noter : `trống` = « tambour » ici, mais « vide » dans `khoảng
-  trống` (`campaign.panther.md` § 1). Deux mots, une graphie — le tambour qui
+  trống` (`campaign.panther.md` § 2). Deux mots, une graphie — le tambour qui
   appelle, le vide que la peur remplit.
 
 ### `ngươi sẽ thấy` — tu verras

@@ -31,6 +31,12 @@ type layout = {
   extreme_house : Mancer.Sp.player_id -> [ `Highest | `Lowest ] -> int;
 }
 
+type vine_link = {
+  vine_key : player_id * int * int;  (** Plant owner, plant slot id, and opposing slot. *)
+  vine_from : spot;
+  vine_to : spot;
+}
+
 val set_transform : scale:float -> off_x:float -> off_y:float -> unit
 val set_font : Raylib.Font.t -> unit
 val load : unit -> unit
@@ -88,6 +94,9 @@ val spawn_demo : layout -> string -> unit
 
 val set_vortex_spots : (spot * float) list -> unit
 (** Centres and radii of the Energetic Vortex icons to draw this frame (the board refreshes them every frame). *)
+
+val set_vine_links : vine_link list -> unit
+(** Creeping Plant stems to draw this frame, from each plant to every opposing slot in its [Envoy_vines] state. *)
 
 val vortex_badge : layout -> player_id -> spot * float
 (** Where a player's lasting vortex hangs: the corner of their portrait. *)
